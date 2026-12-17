@@ -4,7 +4,7 @@
 - [x] OCR, normalisasi dan laporan validasi
 - [x] Layout dan navigasi responsif
 - [x] Dashboard dan materi
-- [ ] Audio dan transkrip
+- [x] Audio dan transkrip
 - [ ] Structure dan Reading
 - [ ] Simulasi dan hasil
 - [ ] Pembahasan, ulasan dan kosakata
