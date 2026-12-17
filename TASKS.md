@@ -2,7 +2,7 @@
 - [x] Audit 8 PDF, pemetaan halaman dan duplikat visual
 - [x] Penyimpanan SQLite dan backend lokal
 - [x] OCR, normalisasi dan laporan validasi
-- [ ] Layout dan navigasi responsif
+- [x] Layout dan navigasi responsif
 - [ ] Dashboard dan materi
 - [ ] Audio dan transkrip
 - [ ] Structure dan Reading
