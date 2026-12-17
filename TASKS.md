@@ -7,7 +7,7 @@
 - [x] Audio dan transkrip
 - [ ] Structure dan Reading
 - [ ] Simulasi dan hasil
-- [ ] Pembahasan, ulasan dan kosakata
-- [ ] Analitik dan jadwal
+- [x] Pembahasan, ulasan dan kosakata
+- [x] Analitik dan jadwal
 - [ ] QA desktop dan seluler
 - [ ] Panduan dan laporan
