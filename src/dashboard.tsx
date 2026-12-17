@@ -24,7 +24,7 @@ export function Dashboard() {
     answered = items.filter((i) => i.answer);
   const all = stats(answered),
     time = stats(items).seconds;
-  const exams = history.filter((r) => r.exam && r.items.length === 140);
+  const exams = history.filter((r) => r.exam);
   const weak = breakdown(items).find((x) => x.acc < 85);
   const training = questions.filter(
     (q) => ready(q) && (!q.disputed || q.verified) && q.topic === weak?.topic,
@@ -50,7 +50,7 @@ export function Dashboard() {
       icon: Trophy,
       name: "Skor terakhir",
       val: exams.length ? stats(exams.at(-1)!.items).correct : "—",
-      unit: exams.length ? "/ 140" : "",
+      unit: exams.length ? "/ " + exams.at(-1)!.items.length : "",
       color: "orange",
     },
   ];

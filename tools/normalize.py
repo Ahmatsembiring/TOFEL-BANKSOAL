@@ -73,3 +73,8 @@ for prefix,source,size in [('TwoS','grammar-id',40),('AL','listening-id',50)]:
   item.update(translation=translation,note=note,verified=prefix=='TwoS')
   if prefix=='AL' and j in [4,23,25]:item['disputed']=True
 Path('data/seed.json').write_text(json.dumps(dict(files=files,topics=topics,questions=qs,passages=passages),ensure_ascii=False,indent=1),encoding='utf8')
+instructions=[]
+for p,start,end in [(1,930,1090),(4,404,650),(5,385,630),(7,780,940),(10,440,610),(13,670,910)]:
+ text=' '.join(line(l) for _,l in rows('5-'+str(p),0,1680,start,end)).replace('vour test book','your test book').replace(' Here is an example.','')
+ instructions.append(dict(page=p,sec='L' if p<7 else 'S' if p<13 else 'R',text=text))
+Path('data/directions.json').write_text(json.dumps(instructions,ensure_ascii=False,indent=2),encoding='utf8')

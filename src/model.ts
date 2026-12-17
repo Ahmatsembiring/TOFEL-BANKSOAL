@@ -18,6 +18,7 @@ export type Question = {
   options: string[];
   group: string;
   script: string;
+  context?: string;
   key: string;
   level: string;
   sources: [number, number][];
@@ -155,7 +156,7 @@ export function shuffle<T>(a: T[]) {
 export function grouped(qs: Question[], count: number) {
   const m = new Map<string, Question[]>();
   for (const q of qs) {
-    const k = q.group || q.id;
+    const k = q.group ? q.sec + q.group : q.id;
     if (!m.has(k)) m.set(k, []);
     m.get(k)?.push(q);
   }

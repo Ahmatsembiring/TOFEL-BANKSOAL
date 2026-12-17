@@ -175,6 +175,7 @@ export function AudioSettings() {
   );
 }
 export function Player({
+  includeContext = true,
   q,
   exam = false,
   used = false,
@@ -182,6 +183,7 @@ export function Player({
   onEnd,
 }: {
   q: Question;
+  includeContext?: boolean;
   exam?: boolean;
   used?: boolean;
   onPlay?: () => void;
@@ -199,7 +201,7 @@ export function Player({
     set("playing");
     onPlay?.();
     const intro = q.n === 1 ? "Narrator: Listen to the conversation. Then choose the best answer.\n" : "";
-    speak(intro + q.script, {
+    speak(intro + [includeContext ? q.context : "", q.script].filter(Boolean).join("\n"), {
       src: q.audio,
       step: (v, x) => {
         name(v);

@@ -37,6 +37,7 @@ import { AddWord } from "./pages";
 import { notes, deck } from "./lessons";
 import { Explanation } from "./explain";
 import "./study.css";
+import original from "../data/directions.json";
 const directions = {
   L: "Listen to the recording and the question. Choose the best answer. The recording will not be repeated.",
   S: "For questions 1–15, choose the word or phrase that best completes the sentence. For questions 16–40, choose the underlined part that must be changed.",
@@ -167,6 +168,24 @@ export function Exam() {
                     {full[s]} · {duration[s]} menit
                   </h3>
                   <p lang="en">{directions[s]}</p>
+                  <details>
+                    <summary>Instruksi asli · Practice Test Two</summary>
+                    {original
+                      .filter((d) => d.sec === s)
+                      .map((d) => (
+                        <div key={d.page}>
+                          <a
+                            className="link"
+                            href={"/source/5#page=" + d.page}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Halaman {d.page}
+                          </a>
+                          <p lang="en">{d.text}</p>
+                        </div>
+                      ))}
+                  </details>
                 </div>
               ))}
             {hasListening && (
@@ -430,8 +449,14 @@ export function Session() {
     if (id) recover();
   }, [id]);
   function choose(v: string) {
+    if (exam && timeLeft(r.deadline) === 0) {
+      end();
+      return;
+    }
     if (!shown) patchRun({ answers: { ...r.answers, [id]: v } });
   }
+  const script = [q.context, q.script].filter(Boolean).join("\n");
+  const firstInGroup = !q.group || map.get(r.ids[r.index - 1])?.group !== q.group;
   const parts = q.fix ? segments(q) : [];
   const goNext = () => (last ? ask("finish") : jump(r.index + 1));
   const tone = (j: number) =>
@@ -497,6 +522,7 @@ export function Session() {
             {s === "L" && (
               <>
                 <Player
+                  includeContext={!exam || firstInGroup}
                   key={q.id}
                   q={q}
                   exam={exam}
@@ -516,8 +542,8 @@ export function Session() {
                     </button>
                     {trans && (
                       <div className="stack">
-                        <div className="pre english">{q.script || "Belum ada transkrip."}</div>
-                        <LanguageHelp text={q.script} translation={q.translation || notes[q.id]?.[1]} />
+                        <div className="pre english">{script || "Belum ada transkrip."}</div>
+                        <LanguageHelp text={script} translation={q.translation || notes[q.id]?.[1]} />
                       </div>
                     )}
                   </>

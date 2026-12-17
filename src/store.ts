@@ -117,7 +117,9 @@ export function start(qs: Question[], title: string, exam = false) {
   go("sesi");
 }
 export function section(s: Sec) {
-  return state.questions.filter((q) => q.sec === s && ready(q));
+  return state.questions
+    .filter((q) => q.sec === s && ready(q))
+    .sort((a, b) => Number(b.verified) - Number(a.verified) || Number(!!a.disputed) - Number(!!b.disputed));
 }
 export function download(o: unknown, name: string) {
   const el = document.createElement("a");

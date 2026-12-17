@@ -25,7 +25,7 @@ function Editor({ item, close }: { item: Question; close: () => void }) {
     set({ ...q, ...fields, verified: fields.verified ?? false });
   }
   const field = (
-    k: "stem" | "topic" | "fix" | "script" | "translation" | "note" | "evidence",
+    k: "context" | "stem" | "fix" | "script" | "translation" | "note" | "evidence",
     title: string,
     area = false,
   ) => {
@@ -62,13 +62,16 @@ function Editor({ item, close }: { item: Question; close: () => void }) {
       return error(
         "Validasi membutuhkan materi lengkap, pembahasan, terjemahan untuk grammar, dan kutipan bukti untuk Reading.",
       );
+    if (q.context && !q.group.trim()) return error("Isi nama grup untuk menggunakan dialog bersama.");
     const g = q.sec === "R" ? q.group || q.id : q.group;
     const bank = questions.map((x) =>
       x.id === q.id
         ? { ...q, group: g }
-        : x.group === g && g && q.sec === "R" && pass !== passages[g]
-          ? { ...x, verified: false }
-          : x,
+        : x.sec === "L" && q.sec === "L" && g && x.group === g && x.context !== q.context
+          ? { ...x, context: q.context, verified: false }
+          : x.group === g && g && q.sec === "R" && pass !== passages[g]
+            ? { ...x, verified: false }
+            : x,
     );
     if (!exists) bank.push({ ...q, group: g });
     save({ questions: bank, ...(q.sec === "R" ? { passages: { ...passages, [g]: pass } } : {}) });
@@ -159,9 +162,27 @@ function Editor({ item, close }: { item: Question; close: () => void }) {
               </>
             )}
             <label>
-              Grup dialog bersama
-              <input value={q.group} onChange={(e) => patch({ group: e.target.value })} />
+              Grup dialog bersama (misalnya B-31-34)
+              <input
+                value={q.group}
+                onChange={(e) =>
+                  patch({
+                    group: e.target.value,
+                    context:
+                      questions.find((x) => x.sec === "L" && x.group === e.target.value)?.context || "",
+                  })
+                }
+              />
             </label>
+            {q.group && (
+              <>
+                {field("context", "Dialog atau monolog untuk seluruh grup", true)}
+                <small>
+                  Isi transkrip per soal dengan pertanyaan narator. Saat ujian, teks grup diputar sekali di
+                  awal rangkaian. Berkas rekaman per soal menggantikan seluruh audio untuk nomor itu.
+                </small>
+              </>
+            )}
           </>
         )}
         {field("stem", "Pertanyaan atau kalimat", true)}
