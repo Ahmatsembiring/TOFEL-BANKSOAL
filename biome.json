@@ -1,0 +1,12 @@
+{
+  "formatter": { "indentStyle": "space", "lineWidth": 110 },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "suspicious": { "noArrayIndexKey": "off" },
+      "style": { "noNonNullAssertion": "off", "noDescendingSpecificity": "off", "useTemplate": "off" },
+      "complexity": { "noImportantStyles": "off" }
+    }
+  }
+}
+

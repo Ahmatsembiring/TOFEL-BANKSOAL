@@ -1,72 +1,494 @@
-import {useState} from 'react'
-import {Trophy,Play,ClipboardList,ArrowRight,Target,Timer,ChartSpline,Check,CheckCheck,ChevronRight,CalendarDays,LibraryBig,Goal,ArrowUpRight,SlidersHorizontal,Clock3} from 'lucide-react'
-import {stats,breakdown,dateKey,day,secs,names,clock,type Result,type Item,type Sec,ready} from './model'
-import {go,start,useData,section} from './store'
-import {Bar,Empty,Page,SectionArt,Task,Badge,dateLabel,Back} from './ui'
-import {Explanation} from './explain'
-import './dashboard.css'
-export function Dashboard(){
- const {prefs,questions,history,run}=useData()
- const items=history.flatMap(r=>r.items), answered=items.filter(i=>i.answer)
- const all=stats(answered),time=stats(items).seconds
- const exams=history.filter(r=>r.exam&&r.items.length===140)
- const weak=breakdown(items).find(x=>x.acc<85)
- const training=questions.filter(q=>ready(q)&&q.topic===weak?.topic)
- const startQuick=()=>run?go('sesi'):start((training.length?training:section('L')).slice(0,5),weak?'Latihan adaptif':'Latihan awal')
- const metrics=[
- {icon:CheckCheck,name:'Soal dikerjakan',val:all.total,unit:'soal',color:'blueTone'},
- {icon:Target,name:'Akurasi',val:all.total?all.acc+'%':'—',unit:'',color:'green'},
- {icon:Clock3,name:'Waktu belajar',val:time>=3600?Math.floor(time/3600):Math.floor(time/60),unit:time>=3600?'jam '+Math.floor(time%3600/60)+' mnt':'menit',color:'purple'},
- {icon:Trophy,name:'Skor terakhir',val:exams.length?stats(exams.at(-1)!.items).correct:'—',unit:exams.length?'/ 140':'',color:'orange'}]
- return <div className="dash stack">
- <div className="hero"><div className="goal"><Trophy size={15}/>Target skor {prefs.target}+</div>
- <h1>Halo, {prefs.name}!</h1><p>{run?'Lanjutkan sesi '+run.title+' yang belum selesai.':weak?'Mari perkuat pemahamanmu tentang '+weak.topic+'.':'Master English. Reach Your Target.'}</p>
- <div className="row"><button className="btn white" onClick={startQuick}><Play fill="currentColor"/>{run?'Lanjutkan sesi':'Mulai latihan'}</button><button className="btn glass" onClick={()=>go('simulasi')}><ClipboardList/>Simulasi TOEFL</button></div></div>
- <div className="four metrics">{metrics.map(({icon:Icon,name,val,unit,color})=><div className={'card '+color} key={name}><span className="icon"><Icon/></span><div><small>{name}</small><strong>{val} <em>{unit}</em></strong></div></div>)}</div>
- <div className="splitDash">
- <div className="practice"><div className="spread"><h2>Latihan per bagian</h2><a href="#bank" className="link">Bank soal <ArrowRight/></a></div><div className="three">{secs.map(s=>{
- const qs=questions.filter(q=>q.sec===s),n=new Set(answered.filter(i=>i.sec===s).map(i=>i.id)).size
- return <a key={s} href={'#'+s} className={'course '+s}><div className="artwrap"><SectionArt s={s}/></div><div className="coursebody"><div className="spread"><h3>{names[s]}</h3><ChevronRight size={17}/></div><small>{qs.length} soal</small><Bar value={n/qs.length*100}/><small>{n} selesai</small></div></a>})}</div></div>
- <Daily/>
- </div>
- <div className="splitDash"><Trend history={history}/><div className="card"><div className="spread"><h2>Rekomendasi</h2><Goal color="var(--blue)" size={21}/></div><h3 className="rec">{weak?.topic||'Kenali format TOEFL'}</h3><p>{weak?'Akurasi '+weak.acc+'% dalam '+weak.total+' soal. Ulangi materi ini dengan latihan terarah.':'Pelajari tiga bagian tes dan cara memilih jawaban sebelum memulai latihan.'}</p><a className="link" href={weak?'#bank/'+encodeURIComponent(weak.topic):'#belajar'}>{weak?'Buka latihan':'Pelajari materi'} <ArrowRight/></a></div></div>
- <div className="card"><div className="spread"><h2>Aktivitas terakhir</h2><a className="link" href="#progres">Lihat semua <ArrowRight/></a></div><HistoryRows list={history.slice(-4)}/></div>
- <Summary/>
- </div>
+import { useState } from "react";
+import {
+  Trophy,
+  Play,
+  ClipboardList,
+  ArrowRight,
+  Target,
+  Check,
+  CheckCheck,
+  ChevronRight,
+  CalendarDays,
+  Goal,
+  SlidersHorizontal,
+  Clock3,
+} from "lucide-react";
+import { stats, breakdown, dateKey, day, secs, names, clock, type Result, type Item, ready } from "./model";
+import { go, start, useData, section } from "./store";
+import { Bar, Empty, Page, SectionArt, Task, Badge, dateLabel, Back } from "./ui";
+import { Explanation } from "./explain";
+import "./dashboard.css";
+export function Dashboard() {
+  const { prefs, questions, history, run } = useData();
+  const items = history.flatMap((r) => r.items),
+    answered = items.filter((i) => i.answer);
+  const all = stats(answered),
+    time = stats(items).seconds;
+  const exams = history.filter((r) => r.exam && r.items.length === 140);
+  const weak = breakdown(items).find((x) => x.acc < 85);
+  const training = questions.filter((q) => ready(q) && q.topic === weak?.topic);
+  const startQuick = () =>
+    run
+      ? go("sesi")
+      : start(
+          (training.length ? training : section("L")).slice(0, 5),
+          weak ? "Latihan adaptif" : "Latihan awal",
+        );
+  const metrics = [
+    { icon: CheckCheck, name: "Soal dikerjakan", val: all.total, unit: "soal", color: "blueTone" },
+    { icon: Target, name: "Akurasi", val: all.total ? all.acc + "%" : "—", unit: "", color: "green" },
+    {
+      icon: Clock3,
+      name: "Waktu belajar",
+      val: time >= 3600 ? Math.floor(time / 3600) : Math.floor(time / 60),
+      unit: time >= 3600 ? "jam " + Math.floor((time % 3600) / 60) + " mnt" : "menit",
+      color: "purple",
+    },
+    {
+      icon: Trophy,
+      name: "Skor terakhir",
+      val: exams.length ? stats(exams.at(-1)!.items).correct : "—",
+      unit: exams.length ? "/ 140" : "",
+      color: "orange",
+    },
+  ];
+  return (
+    <div className="dash stack">
+      <div className="hero">
+        <div className="goal">
+          <Trophy size={15} />
+          Target skor {prefs.target}+
+        </div>
+        <h1>Halo, {prefs.name}!</h1>
+        <p>
+          {run
+            ? "Lanjutkan sesi " + run.title + " yang belum selesai."
+            : weak
+              ? "Mari perkuat pemahamanmu tentang " + weak.topic + "."
+              : "Master English. Reach Your Target."}
+        </p>
+        <div className="row">
+          <button type="button" className="btn white" onClick={startQuick}>
+            <Play fill="currentColor" />
+            {run ? "Lanjutkan sesi" : "Mulai latihan"}
+          </button>
+          <button type="button" className="btn glass" onClick={() => go("simulasi")}>
+            <ClipboardList />
+            Simulasi TOEFL
+          </button>
+        </div>
+      </div>
+      <div className="four metrics">
+        {metrics.map(({ icon: Icon, name, val, unit, color }) => (
+          <div className={"card " + color} key={name}>
+            <span className="icon">
+              <Icon />
+            </span>
+            <div>
+              <small>{name}</small>
+              <strong>
+                {val} <em>{unit}</em>
+              </strong>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="splitDash">
+        <div className="practice">
+          <div className="spread">
+            <h2>Latihan per bagian</h2>
+            <a href="#bank" className="link">
+              Bank soal <ArrowRight />
+            </a>
+          </div>
+          <div className="three">
+            {secs.map((s) => {
+              const qs = questions.filter((q) => q.sec === s),
+                n = new Set(answered.filter((i) => i.sec === s).map((i) => i.id)).size;
+              return (
+                <a key={s} href={"#" + s} className={"course " + s}>
+                  <div className="artwrap">
+                    <SectionArt s={s} />
+                  </div>
+                  <div className="coursebody">
+                    <div className="spread">
+                      <h3>{names[s]}</h3>
+                      <ChevronRight size={17} />
+                    </div>
+                    <small>{qs.length} soal</small>
+                    <Bar value={(n / qs.length) * 100} />
+                    <small>{n} selesai</small>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+        <Daily />
+      </div>
+      <div className="splitDash">
+        <Trend history={history} />
+        <div className="card">
+          <div className="spread">
+            <h2>Rekomendasi</h2>
+            <Goal color="var(--blue)" size={21} />
+          </div>
+          <h3 className="rec">{weak?.topic || "Kenali format TOEFL"}</h3>
+          <p>
+            {weak
+              ? "Akurasi " +
+                weak.acc +
+                "% dalam " +
+                weak.total +
+                " soal. Ulangi materi ini dengan latihan terarah."
+              : "Pelajari tiga bagian tes dan cara memilih jawaban sebelum memulai latihan."}
+          </p>
+          <a className="link" href={weak ? "#bank/" + encodeURIComponent(weak.topic) : "#belajar"}>
+            {weak ? "Buka latihan" : "Pelajari materi"} <ArrowRight />
+          </a>
+        </div>
+      </div>
+      <div className="card">
+        <div className="spread">
+          <h2>Aktivitas terakhir</h2>
+          <a className="link" href="#progres">
+            Lihat semua <ArrowRight />
+          </a>
+        </div>
+        <HistoryRows list={history.slice(-4)} />
+      </div>
+      <Summary />
+    </div>
+  );
 }
-function Daily(){
- const {prefs,history,plan}=useData()
- const byDay=Object.groupBy(history,r=>dateKey(new Date(r.end)))
- const count=(d:Date)=>byDay[dateKey(d)]?.flatMap(r=>r.items).filter(i=>i.answer).length||0
- const n=count(day()),goal=prefs.daily,percent=Math.min(100,Math.round(n/goal*100))
- const first=(day().getDay()+6)%7
- return <div className="card daily"><div className="spread"><h2>Target harian</h2><button title="Atur target" onClick={()=>go('jadwal')}><SlidersHorizontal/></button></div>
- <div className="row dailyBody"><div className="ring" style={{background:'conic-gradient(var(--blue) '+percent+'%,var(--line) 0)'}}><b>{percent}%</b></div><div><strong>{n} <small>/ {goal} soal</small></strong><p>{n>=goal?'Target tercapai!':n===0?'Ayo mulai hari ini!':goal-n+' soal lagi'}</p></div></div>
- <div className="week">{['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map((l,i)=>{const d=day(i-first);return <div key={l} title={dateLabel(d)+' · '+count(d)+' soal'} className={count(d)>=goal?'hit':first===i?'today':''}><small>{l}</small><span>{count(d)>=goal?<Check size={14}/>:d.getDate()}</span></div>})}</div>
- {plan.map((t,i)=>t.date===dateKey()&&<Task key={i} i={i}/>).filter(Boolean).slice(0,1)}
- </div>
+function Daily() {
+  const { prefs, history, plan } = useData();
+  const byDay = Object.groupBy(history, (r) => dateKey(new Date(r.end)));
+  const count = (d: Date) => byDay[dateKey(d)]?.flatMap((r) => r.items).filter((i) => i.answer).length || 0;
+  const n = count(day()),
+    goal = prefs.daily,
+    percent = Math.min(100, Math.round((n / goal) * 100));
+  const first = (day().getDay() + 6) % 7;
+  return (
+    <div className="card daily">
+      <div className="spread">
+        <h2>Target harian</h2>
+        <button type="button" title="Atur target" onClick={() => go("jadwal")}>
+          <SlidersHorizontal />
+        </button>
+      </div>
+      <div className="row dailyBody">
+        <div
+          className="ring"
+          style={{ background: "conic-gradient(var(--blue) " + percent + "%,var(--line) 0)" }}
+        >
+          <b>{percent}%</b>
+        </div>
+        <div>
+          <strong>
+            {n} <small>/ {goal} soal</small>
+          </strong>
+          <p>{n >= goal ? "Target tercapai!" : n === 0 ? "Ayo mulai hari ini!" : goal - n + " soal lagi"}</p>
+        </div>
+      </div>
+      <div className="week">
+        {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((l, i) => {
+          const d = day(i - first);
+          return (
+            <div
+              key={l}
+              title={dateLabel(d) + " · " + count(d) + " soal"}
+              className={count(d) >= goal ? "hit" : first === i ? "today" : ""}
+            >
+              <small>{l}</small>
+              <span>{count(d) >= goal ? <Check size={14} /> : d.getDate()}</span>
+            </div>
+          );
+        })}
+      </div>
+      {plan
+        .map((t, i) => t.date === dateKey() && <Task key={i} i={i} />)
+        .filter(Boolean)
+        .slice(0, 1)}
+    </div>
+  );
 }
-function Trend({history}:{history:Result[]}){
- const [filter,set]=useState('Semua')
- const vals=history.filter(r=>filter==='Semua'||filter==='Simulasi'?filter==='Semua'||r.exam:r.items.some(i=>i.sec===filter)).map(r=>stats(r.items.filter(i=>filter.length>1||i.sec===filter)).acc).slice(-10)
- const points=vals.map((v,i)=>[20+i*450/Math.max(1,vals.length-1),109-v])
- return <div className="card chart"><div className="spread"><h2>Perkembangan akurasi</h2><select aria-label="Filter grafik" value={filter} onChange={e=>set(e.target.value)}><option>Semua</option><option>Simulasi</option>{secs.map(s=><option key={s} value={s}>{names[s]}</option>)}</select></div>
- <div className="plot">{[100,75,50,25,0].map(v=><small key={v}>{v}%</small>)}{vals.length?<svg viewBox="0 0 490 118" preserveAspectRatio="none"><polyline points={points.join(' ')} fill="none" stroke="var(--blue)" strokeWidth="2.5"/>{points.map(([x,y],i)=><circle key={x} cx={x} cy={y} r="4" fill="var(--blue)"><title>Sesi {i+1} · {vals[i]}%</title></circle>)}</svg>:<span>Grafik akan muncul setelah latihan pertama.</span>}</div></div>
+function Trend({ history }: { history: Result[] }) {
+  const [filter, set] = useState("Semua");
+  const vals = history
+    .filter((r) =>
+      filter === "Semua" || filter === "Simulasi"
+        ? filter === "Semua" || r.exam
+        : r.items.some((i) => i.sec === filter),
+    )
+    .map((r) => stats(r.items.filter((i) => filter.length > 1 || i.sec === filter)).acc)
+    .slice(-10);
+  const points = vals.map((v, i) => [20 + (i * 450) / Math.max(1, vals.length - 1), 109 - v]);
+  return (
+    <div className="card chart">
+      <div className="spread">
+        <h2>Perkembangan akurasi</h2>
+        <select aria-label="Filter grafik" value={filter} onChange={(e) => set(e.target.value)}>
+          <option>Semua</option>
+          <option>Simulasi</option>
+          {secs.map((s) => (
+            <option key={s} value={s}>
+              {names[s]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="plot">
+        {[100, 75, 50, 25, 0].map((v) => (
+          <small key={v}>{v}%</small>
+        ))}
+        {vals.length ? (
+          <svg role="img" aria-label="Tren akurasi" viewBox="0 0 490 118" preserveAspectRatio="none">
+            <polyline points={points.join(" ")} fill="none" stroke="var(--blue)" strokeWidth="2.5" />
+            {points.map(([x, y], i) => (
+              <circle key={x} cx={x} cy={y} r="4" fill="var(--blue)">
+                <title>
+                  Sesi {i + 1} · {vals[i]}%
+                </title>
+              </circle>
+            ))}
+          </svg>
+        ) : (
+          <span>Grafik akan muncul setelah latihan pertama.</span>
+        )}
+      </div>
+    </div>
+  );
 }
-function HistoryRows({list}:{list:Result[]}){return list.length?<>{[...list].reverse().map(r=><a className="list" key={r.id} href={'#hasil/'+r.id}><CalendarDays/><div><b>{r.title}</b><p>{new Date(r.end).toLocaleString('id-ID')} · {r.items.length} soal</p></div><b>{stats(r.items).acc}%</b><ChevronRight/></a>)}</>:<Empty>Belum ada sesi yang selesai.</Empty>}
-function Summary(){const {questions,history,prefs}=useData();const exams=history.filter(r=>r.exam&&r.items.length===140).map(r=>stats(r.items).correct)
- return <div className="four">{[['Soal dalam paket',questions.reduce((n,q)=>n+q.sources.filter(([i])=>i>0&&i<6).length,0)],['Soal unik',questions.length],['Skor mentah terbaik',exams.length?Math.max(...exams)+'/140':'—'],['Target TOEFL',prefs.target+'+']].map(([k,v])=><div key={k} className="card stack"><small>{k}</small><h2>{v}</h2></div>)}</div>}
-function Skills({items}:{items:Item[]}){
- const scores=secs.map(s=>stats(items.filter(i=>i.sec===s)))
- const triangle=(v:number[])=>v.map((r,j)=>[100+r*.75*Math.sin(j*2.0944),92-r*.75*Math.cos(j*2.0944)]).join(' ')
- return <div className="two"><div className="card stack"><h2>Kemampuan per bagian</h2>{secs.map((s,j)=><div className={s} key={s}><div className="spread"><Badge s={s}/><small>{scores[j].correct}/{scores[j].total} · {clock(scores[j].seconds)} · {scores[j].acc}%</small></div><Bar value={scores[j].acc}/></div>)}</div><div className="card"><h2>Peta kemampuan</h2><svg width="100%" height="175" viewBox="-20 0 240 155">{[25,50,75,100].map(v=><polygon key={v} points={triangle([v,v,v])} fill="none" stroke="var(--line)"/>)}<polygon points={triangle(scores.map(v=>v.acc))} fill="#4571ed44" stroke="var(--blue)" strokeWidth="2"/><g fontSize="11" textAnchor="middle" fill="var(--sub)"><text x="100" y="12">Listening</text><text x="164" y="148">Structure</text><text x="35" y="148">Reading</text></g></svg></div></div>
+function HistoryRows({ list }: { list: Result[] }) {
+  return list.length ? (
+    [...list].reverse().map((r) => (
+      <a className="list" key={r.id} href={"#hasil/" + r.id}>
+        <CalendarDays />
+        <div>
+          <b>{r.title}</b>
+          <p>
+            {new Date(r.end).toLocaleString("id-ID")} · {r.items.length} soal
+          </p>
+        </div>
+        <b>{stats(r.items).acc}%</b>
+        <ChevronRight />
+      </a>
+    ))
+  ) : (
+    <Empty>Belum ada sesi yang selesai.</Empty>
+  );
 }
-function Topics({items}:{items:Item[]}){const rows=breakdown(items);return <div className="card"><h2>Performa per topik</h2>{!rows.length?<Empty>Selesaikan latihan untuk mengetahui topik terlemah.</Empty>:<><p>{rows[0].acc<100?'Prioritas belajar berikutnya adalah '+rows[0].topic+'.':'Semua jawaban benar.'}</p><div style={{overflowX:'auto'}}><table><thead><tr><th>Topik</th><th>Benar</th><th>Salah</th><th>Kosong</th><th>Akurasi</th></tr></thead><tbody>{rows.map(r=><tr key={r.topic}><td><a href={'#bank/'+encodeURIComponent(r.topic)}>{r.topic}</a></td><td>{r.correct}</td><td>{r.wrong}</td><td>{r.blank}</td><td>{r.acc}%</td></tr>)}</tbody></table></div></>}</div>}
-export function Analytics(){const {history}=useData(),items=history.flatMap(r=>r.items)
- return <><Page title="Progres & analitik" sub="Akurasi, waktu, dan pola belajar dari sesi yang sudah selesai."/><div className="stack"><Summary/><Skills items={items}/><Trend history={history}/><div className="card"><h2>Aktivitas 12 minggu terakhir</h2><div className="heat">{Array.from({length:84},(_,i)=>{const d=day(i-83),n=history.filter(r=>dateKey(new Date(r.end))===dateKey(d)).flatMap(r=>r.items).filter(x=>x.answer).length;return <i key={i} title={dateLabel(d)+' · '+n+' soal'} style={{background:n?'var(--green)':'var(--line)',opacity:n?Math.min(1,.38+n*.03):1}}/>})}</div></div><Topics items={items}/><div className="card"><h2>Riwayat belajar</h2><HistoryRows list={history}/></div></div></>}
-export function ResultView({id}:{id:string}){
- const {history,questions}=useData(),r=history.find(a=>a.id===id)
- if(!r)return <Empty>Hasil tidak ditemukan.</Empty>
- const a=stats(r.items),prev=history.slice(0,history.indexOf(r)).reverse().find(x=>x.title===r.title)
- return <div className="stack"><Back path="dashboard" label="Dashboard"/><div className="card"><Page title={r.title} sub={'Skor mentah '+a.correct+' dari '+a.total+' · '+clock(a.seconds)+' menit:detik'} action={<a className="btn primary" href="#ulasan">Tinjau kesalahan</a>}/><div className="four">{['Benar','Salah','Kosong','Akurasi'].map((v,i)=><div key={v}><small>{v}</small><h1>{[a.correct,a.wrong,a.blank,a.acc+'%'][i]}</h1></div>)}</div>{prev&&<p>Akurasi sebelumnya {stats(prev.items).acc}%.</p>}<p>Skor mentah mengikuti kunci tersimpan. Tabel konversi untuk paket ini tidak tersedia, sehingga skor TOEFL dan pencapaian target belum dapat dihitung.</p></div><Skills items={r.items}/><Topics items={r.items}/><div className="card"><h2>Pembahasan</h2>{r.items.map((i,j)=>{const q=questions.find(q=>q.id===i.id);return q&&<details key={i.id}><summary>{j+1}. {i.topic} · {i.answer||'Kosong'} → {i.key}</summary><Explanation q={{...q,key:i.key}} answer={i.answer}/></details>})}</div></div>
+function Summary() {
+  const { questions, history, prefs } = useData();
+  const exams = history.filter((r) => r.exam && r.items.length === 140).map((r) => stats(r.items).correct);
+  return (
+    <div className="four">
+      {[
+        [
+          "Soal dalam paket",
+          questions.reduce((n, q) => n + q.sources.filter(([i]) => i > 0 && i < 6).length, 0),
+        ],
+        ["Soal unik", questions.length],
+        ["Skor mentah terbaik", exams.length ? Math.max(...exams) + "/140" : "—"],
+        ["Target TOEFL", prefs.target + "+"],
+      ].map(([k, v]) => (
+        <div key={k} className="card stack">
+          <small>{k}</small>
+          <h2>{v}</h2>
+        </div>
+      ))}
+    </div>
+  );
+}
+function Skills({ items }: { items: Item[] }) {
+  const scores = secs.map((s) => stats(items.filter((i) => i.sec === s)));
+  const triangle = (v: number[]) =>
+    v.map((r, j) => [100 + r * 0.75 * Math.sin(j * 2.0944), 92 - r * 0.75 * Math.cos(j * 2.0944)]).join(" ");
+  return (
+    <div className="two">
+      <div className="card stack">
+        <h2>Kemampuan per bagian</h2>
+        {secs.map((s, j) => (
+          <div className={s} key={s}>
+            <div className="spread">
+              <Badge s={s} />
+              <small>
+                {scores[j].correct}/{scores[j].total} · {clock(scores[j].seconds)} · {scores[j].acc}%
+              </small>
+            </div>
+            <Bar value={scores[j].acc} />
+          </div>
+        ))}
+      </div>
+      <div className="card">
+        <h2>Peta kemampuan</h2>
+        <svg role="img" aria-label="Radar kemampuan" width="100%" height="175" viewBox="-20 0 240 155">
+          {[25, 50, 75, 100].map((v) => (
+            <polygon key={v} points={triangle([v, v, v])} fill="none" stroke="var(--line)" />
+          ))}
+          <polygon
+            points={triangle(scores.map((v) => v.acc))}
+            fill="#4571ed44"
+            stroke="var(--blue)"
+            strokeWidth="2"
+          />
+          <g fontSize="11" textAnchor="middle" fill="var(--sub)">
+            <text x="100" y="12">
+              Listening
+            </text>
+            <text x="164" y="148">
+              Structure
+            </text>
+            <text x="35" y="148">
+              Reading
+            </text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  );
+}
+function Topics({ items }: { items: Item[] }) {
+  const rows = breakdown(items);
+  return (
+    <div className="card">
+      <h2>Performa per topik</h2>
+      {!rows.length ? (
+        <Empty>Selesaikan latihan untuk mengetahui topik terlemah.</Empty>
+      ) : (
+        <>
+          <p>
+            {rows[0].acc < 100
+              ? "Prioritas belajar berikutnya adalah " + rows[0].topic + "."
+              : "Semua jawaban benar."}
+          </p>
+          <div style={{ overflowX: "auto" }}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Topik</th>
+                  <th>Benar</th>
+                  <th>Salah</th>
+                  <th>Kosong</th>
+                  <th>Akurasi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.topic}>
+                    <td>
+                      <a href={"#bank/" + encodeURIComponent(r.topic)}>{r.topic}</a>
+                    </td>
+                    <td>{r.correct}</td>
+                    <td>{r.wrong}</td>
+                    <td>{r.blank}</td>
+                    <td>{r.acc}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+export function Analytics() {
+  const { history } = useData(),
+    items = history.flatMap((r) => r.items);
+  return (
+    <>
+      <Page title="Progres & analitik" sub="Akurasi, waktu, dan pola belajar dari sesi yang sudah selesai." />
+      <div className="stack">
+        <Summary />
+        <Skills items={items} />
+        <Trend history={history} />
+        <div className="card">
+          <h2>Aktivitas 12 minggu terakhir</h2>
+          <div className="heat">
+            {Array.from({ length: 84 }, (_, i) => {
+              const d = day(i - 83),
+                n = history
+                  .filter((r) => dateKey(new Date(r.end)) === dateKey(d))
+                  .flatMap((r) => r.items)
+                  .filter((x) => x.answer).length;
+              return (
+                <i
+                  key={i}
+                  title={dateLabel(d) + " · " + n + " soal"}
+                  style={{
+                    background: n ? "var(--green)" : "var(--line)",
+                    opacity: n ? Math.min(1, 0.38 + n * 0.03) : 1,
+                  }}
+                />
+              );
+            })}
+          </div>
+        </div>
+        <Topics items={items} />
+        <div className="card">
+          <h2>Riwayat belajar</h2>
+          <HistoryRows list={history} />
+        </div>
+      </div>
+    </>
+  );
+}
+export function ResultView({ id }: { id: string }) {
+  const { history, questions } = useData(),
+    r = history.find((a) => a.id === id);
+  if (!r) return <Empty>Hasil tidak ditemukan.</Empty>;
+  const a = stats(r.items),
+    prev = history
+      .slice(0, history.indexOf(r))
+      .reverse()
+      .find((x) => x.title === r.title);
+  return (
+    <div className="stack">
+      <Back path="dashboard" label="Dashboard" />
+      <div className="card">
+        <Page
+          title={r.title}
+          sub={"Skor mentah " + a.correct + " dari " + a.total + " · " + clock(a.seconds) + " menit:detik"}
+          action={
+            <a className="btn primary" href="#ulasan">
+              Tinjau kesalahan
+            </a>
+          }
+        />
+        <div className="four">
+          {["Benar", "Salah", "Kosong", "Akurasi"].map((v, i) => (
+            <div key={v}>
+              <small>{v}</small>
+              <h1>{[a.correct, a.wrong, a.blank, a.acc + "%"][i]}</h1>
+            </div>
+          ))}
+        </div>
+        {prev && <p>Akurasi sebelumnya {stats(prev.items).acc}%.</p>}
+        <p>
+          Skor mentah mengikuti kunci tersimpan. Tabel konversi untuk paket ini tidak tersedia, sehingga skor
+          TOEFL dan pencapaian target belum dapat dihitung.
+        </p>
+      </div>
+      <Skills items={r.items} />
+      <Topics items={r.items} />
+      <div className="card">
+        <h2>Pembahasan</h2>
+        {r.items.map((i, j) => {
+          const q = questions.find((q) => q.id === i.id);
+          return (
+            q && (
+              <details key={i.id}>
+                <summary>
+                  {j + 1}. {i.topic} · {i.answer || "Kosong"} → {i.key}
+                </summary>
+                <Explanation q={{ ...q, key: i.key }} answer={i.answer} />
+              </details>
+            )
+          );
+        })}
+      </div>
+    </div>
+  );
 }
