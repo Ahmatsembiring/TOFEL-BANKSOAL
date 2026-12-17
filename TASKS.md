@@ -1,7 +1,7 @@
 # TOEFL 600+ 
 - [x] Audit 8 PDF, pemetaan halaman dan duplikat visual
 - [ ] Penyimpanan SQLite dan backend lokal
-- [ ] OCR, normalisasi dan laporan validasi
+- [x] OCR, normalisasi dan laporan validasi
 - [ ] Layout dan navigasi responsif
 - [ ] Dashboard dan materi
 - [ ] Audio dan transkrip
