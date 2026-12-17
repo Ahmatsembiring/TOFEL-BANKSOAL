@@ -1,6 +1,6 @@
 # TOEFL 600+ 
 - [x] Audit 8 PDF, pemetaan halaman dan duplikat visual
-- [ ] Penyimpanan SQLite dan backend lokal
+- [x] Penyimpanan SQLite dan backend lokal
 - [x] OCR, normalisasi dan laporan validasi
 - [ ] Layout dan navigasi responsif
 - [ ] Dashboard dan materi
