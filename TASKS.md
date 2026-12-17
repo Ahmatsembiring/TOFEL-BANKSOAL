@@ -3,7 +3,7 @@
 - [x] Penyimpanan SQLite dan backend lokal
 - [x] OCR, normalisasi dan laporan validasi
 - [x] Layout dan navigasi responsif
-- [ ] Dashboard dan materi
+- [x] Dashboard dan materi
 - [ ] Audio dan transkrip
 - [ ] Structure dan Reading
 - [ ] Simulasi dan hasil
