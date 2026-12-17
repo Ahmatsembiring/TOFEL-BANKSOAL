@@ -1,0 +1,126 @@
+import {useEffect,useRef,useState} from 'react'
+import {ChevronLeft,ChevronRight,Maximize,Flag,Timer,Volume2,LogOut,CheckCircle,Highlighter,Languages,Plus,Minus,Bookmark,Play,Pause} from 'lucide-react'
+import {useData,save,current,toast,setPrefs,go,start} from './store'
+import {duration,full,names,secs,sets,ready,pack,eligible,segments,clock,timeLeft,toggle,nextSection,stats,type Sec,type Run,type Question} from './model'
+import {Mark,Bar,Modal,Page,Source,Badge} from './ui'
+import {Player,speak,stop} from './audio'
+import {AddWord} from './pages'
+import {notes,deck} from './lessons'
+import {Explanation} from './explain'
+import './study.css'
+const directions={
+ L:'Listen to the recording and the question. Choose the best answer. The recording will not be repeated.',
+ S:'For questions 1–15, choose the word or phrase that best completes the sentence. For questions 16–40, choose the underlined part that must be changed.',
+ R:'Read each passage and choose the best answer based on what is stated or implied in the passage.'}
+function focus(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>toast('Layar penuh tidak didukung.'))}
+export function Exam(){
+ const {questions,passages,run}=useData()
+ const [set,select]=useState(0),[checked,check]=useState(false),[test,testing]=useState(''),[part,choose]=useState<Sec|'all'|null>(null)
+ const qs=pack(questions,set),complete=eligible(qs,passages)
+ const list=qs.filter(q=>part==='all'||part===q.sec)
+ const hasListening=list.some(q=>q.sec==='L')
+ useEffect(()=>stop,[])
+ return <><Page title="Simulasi TOEFL" sub="Pilih paket dan bagian yang akan diuji." action={run&&<a href="#sesi" className="btn primary">Lanjutkan sesi</a>}/>
+ <div className="stack"><div className="card stack"><div className="row wrap">{sets.map((v,j)=><button className={'btn '+(j===set?'primary':'')} key={v} onClick={()=>{select(j);check(false)}}>{v}</button>)}</div>
+ <div className="spread wrap"><div><h2>{sets[set]} · 140 soal</h2><p>115 menit · {qs.filter(q=>q.verified).length} soal divalidasi</p></div><button className="btn primary" disabled={!complete} onClick={()=>choose('all')}>Simulasi penuh</button></div>{!complete&&<div className="hint">Simulasi penuh terkunci sampai seluruh soal, kunci, dan tiga jenis materi Listening divalidasi. Uji bagian di bawah memakai kunci sementara.</div>}</div>
+ <div className="three">{secs.map(s=>{const a=qs.filter(q=>q.sec===s),ok=a.filter(ready).length;return <div key={s} className="card stack"><div><Badge s={s}/></div><h2>{a.length} soal · {duration[s]} menit</h2><p>{ok!==a.length?a.length-ok+' soal perlu audio atau transkrip.':s==='L'?'Paket A berisi dialog pendek saja.':'Boleh kembali ke soal dalam bagian yang sama.'}</p><button className="btn" onClick={()=>choose(s)} disabled={!ok||ok!==a.length}>Uji {names[s]} <ChevronRight/></button></div>})}</div>
+ <div className="card"><h2>Ketentuan ujian</h2><p>Waktu berjalan sejak ujian dimulai, termasuk saat tab ditutup. Jawaban tersimpan otomatis. Setiap bagian yang berakhir dikunci. Hasil menggunakan skor mentah.</p><p>Listening diputar sekali. Setelah audio selesai, pilih jawaban dalam 12 detik. Soal berganti otomatis.</p></div></div>
+ {part&&<Modal title={sets[set]+' · '+(part==='all'?'Simulasi penuh':names[part])} close={()=>{choose(null);stop()}}><div className="stack">{secs.filter(s=>s===part||part==='all').map(s=><div key={s}><h3>{full[s]} · {duration[s]} menit</h3><p lang="en">{directions[s]}</p></div>)}
+ {hasListening&&<><button className="btn" disabled={test==='Memutar…'} onClick={()=>{testing('Memutar…');speak('Narrator: Please check your headphones. Can you hear my voice?',{finish:()=>testing('Selesai'),fail:()=>testing('Gagal')})}}><Volume2/>Tes audio {test}</button><label className="row"><input type="checkbox" disabled={test!=='Selesai'} checked={checked} onChange={e=>check(e.target.checked)}/>Saya mendengar suara dengan jelas.</label></>}
+ <button className="btn primary" disabled={hasListening&&(!checked||test!=='Selesai')} onClick={()=>{stop();start(list,sets[set]+' · '+(part==='all'?'Simulasi penuh':names[part]),true)}}>Mulai ujian</button></div></Modal>}
+ </>
+}
+type TranslatorApi={create:(options:{sourceLanguage:string,targetLanguage:string})=>Promise<{translate:(text:string)=>Promise<string>}>}
+function LanguageHelp({text,translation}:{text:string,translation?:string}){
+ const [value,show]=useState(''),[word,add]=useState<string|null>(null)
+ const selected=useRef('')
+ function capture(){selected.current=window.getSelection()?.toString().trim()||''}
+ async function translate(){
+ const t=selected.current||text
+ const known=deck.find(w=>w.word===t.toLowerCase())
+ if(known)return show(known.meaning)
+ if(!selected.current&&translation)return show(translation)
+ const api=(window as typeof window&{Translator?:TranslatorApi}).Translator
+ show('Menyiapkan terjemahan…')
+ try{if(!api)throw Error();const engine=await api.create({sourceLanguage:'en',targetLanguage:'id'});show(await engine.translate(t))}catch{show('Terjemahan lokal untuk teks ini belum tersedia. Gunakan browser dengan penerjemah Inggris–Indonesia atau tambahkan arti sendiri.')}
+ }
+ return <div className="stack"><div className="row wrap"><button className="link" onPointerDown={capture} onClick={translate}><Languages/>Terjemahkan</button><button className="link" onPointerDown={capture} onClick={()=>add(selected.current)}><Plus/>Kosakata</button></div>{value&&<p>{value}</p>}{word!==null&&<AddWord text={word} close={()=>add(null)}/>}</div>
+}
+function Passage({q,exam,reveal}:{q:Question,exam:boolean,reveal:boolean}){
+ const {passages,prefs,highlights}=useData()
+ const txt=passages[q.group]||''
+ const selection=useRef(''),ids=highlights[q.group]||[]
+ const proof=reveal?q.evidence||notes[q.id]?.[2]:''
+ const spans=[...ids,proof].filter(Boolean)
+ const text=txt.split('\n')
+ return <section className="card passage"><div className="spread"><h3>Reading Passage</h3><div className="row"><button title="Perkecil" onClick={()=>setPrefs({font:Math.max(14,prefs.font-1)})}><Minus/></button><button title="Perbesar" onClick={()=>setPrefs({font:Math.min(27,prefs.font+1)})}><Plus/></button>{!exam&&<button title="Sorot teks terpilih" onPointerDown={()=>{selection.current=window.getSelection()?.toString().trim()||''}} onClick={()=>{const t=selection.current;if(!t||!txt.includes(t))return toast('Pilih teks dalam bacaan terlebih dahulu.');save({highlights:{...highlights,[q.group]:toggle(ids,t)}})}}><Highlighter/></button>}</div></div>
+ <article lang="en" className="english" style={{fontSize:prefs.font}}>{text.map((l,i)=>{
+ const parts=l.split(/(\s+)/)
+ let pos=0
+ return <div className="lineText" key={i}><small>{i+1}</small><span>{parts.map((v,j)=>{const start=pos;pos+=v.length;return !exam&&spans.some(t=>t?.split('\n').some(a=>a&&l.includes(a)&&start>=l.indexOf(a)&&start<l.indexOf(a)+a.length))?<mark key={j}>{v}</mark>:v})}</span></div>})}</article>
+ {!exam&&<><small>Pilih kata atau paragraf untuk menerjemahkan dan menyimpan kosakata.</small><LanguageHelp text={txt}/></>}</section>
+}
+function patchRun(p:Partial<Run>){const r=current().run;if(r)save({run:{...r,...p}})}
+export function Session(){
+ const {run,questions}=useData()
+ const r=run!,map=new Map(questions.map(q=>[q.id,q])),id=r.ids[r.index],q=map.get(id)!,s=q.sec
+ const exam=r.exam,listen=exam&&s==='L',answer=r.answers[id]||'',shown=!!answer&&!exam
+ const [tick,refresh]=useState(0),[dialog,ask]=useState(''),[advanceAt,setAdvance]=useState(0)
+ const [trans,show]=useState(false)
+ const board=r.ids.map((k,i)=>({q:map.get(k)!,i})).filter(v=>!exam||v.q.sec===s)
+ const last=board.at(-1)!.i===r.index
+ const elapsed=useRef(0)
+ const spent=()=>({...current().run!.spent,[id]:(current().run!.spent[id]||0)+elapsed.current})
+ function jump(i:number){
+ const t=spent();elapsed.current=0;setAdvance(0);show(false);ask('');patchRun({index:i,spent:t})
+ document.querySelector('.paper')?.scrollTo(0,0);window.scrollTo(0,0)
+ }
+ function end(){
+ const a=current().run;if(!a||a.id!==r.id||a.index!==r.index)return
+ const n=exam?nextSection(a,map):-1
+ if(n>=0){
+ const endAt=(a.deadline<=Date.now()?a.deadline:Date.now())+duration[map.get(a.ids[n])!.sec]*60000
+ jump(n);patchRun({deadline:endAt});return
+ }
+ const t=spent()
+ const items=a.ids.map(k=>{const x=map.get(k)!;return {id:k,key:x.key,sec:x.sec,topic:x.topic,answer:a.answers[k]||'',seconds:t[k]||0}})
+ const result={id:r.id,items,end:Date.now(),title:r.title,exam}
+ save({run:null,history:[...current().history,result]});go('hasil/'+r.id)
+ }
+ useEffect(()=>{
+ const timer=window.setInterval(()=>{
+ if(!current().run)return
+ if(!document.hidden||exam)elapsed.current++
+ if(elapsed.current>=5){const t=spent();elapsed.current=0;patchRun({spent:t})}
+ if(exam&&timeLeft(r.deadline)===0)end()
+ else if(listen&&advanceAt&&timeLeft(advanceAt)===0){if(last)end();else jump(r.index+1)}
+ refresh(x=>x+1)
+ },1000)
+ return()=>clearInterval(timer)
+ },[id,r.deadline,advanceAt])
+ useEffect(()=>{if(listen&&r.played.includes(id))setAdvance(Date.now()+12000)},[id])
+ function choose(v:string){if(!shown)patchRun({answers:{...r.answers,[id]:v}})}
+ const parts=q.fix?segments(q):[]
+ const goNext=()=>last?ask('finish'):jump(r.index+1)
+ const tone=(j:number)=>shown&&q.key==='ABCD'[j]?' correct':answer==='ABCD'[j]?shown?' wrong':' selected':''
+ return <div className="session">
+ <div className="examHead"><div className="row"><img src="/logo.svg" width="32" alt="TOEFL 600+"/><b>{exam?'Ujian':'Latihan'} · {names[s]}</b></div><div className="row"><b className="row"><Timer size={17}/>{clock(exam?timeLeft(r.deadline):statsTime(r)+elapsed.current)}</b><button title="Layar penuh" onClick={focus}><Maximize/></button><button title="Simpan dan keluar" onClick={()=>ask('leave')}><LogOut/></button></div></div>
+ <main><div className="spread"><b>{r.title}</b><small>{board.filter(v=>r.answers[v.q.id]).length} / {board.length} dijawab</small></div><Bar value={100*board.filter(v=>r.answers[v.q.id]).length/board.length}/>
+ <div className={s==='R'?'reading':'working'}>
+ {s==='R'&&<Passage key={q.group} q={q} exam={exam} reveal={shown}/>}
+ <section className="card paper stack"><div className="spread"><div className="row wrap"><Badge s={s}/><b>Soal {board.findIndex(x=>x.i===r.index)+1}</b></div>{!exam?<Mark q={q}/>:!listen&&<button title="Tandai" className={r.flags.includes(id)?'blue':''} onClick={()=>patchRun({flags:toggle(r.flags,id)})}><Flag fill={r.flags.includes(id)?'currentColor':'none'}/></button>}</div>
+ {!exam&&<small>{q.topic} · {q.verified?'Divalidasi':'Perlu ditinjau'}</small>}
+ {s==='L'&&<><Player key={q.id} q={q} exam={exam} used={r.played.includes(id)} onPlay={()=>{if(exam)patchRun({played:[...r.played,id]})}} onEnd={()=>{if(exam)setAdvance(Date.now()+12000)}}/>{listen&&advanceAt>0&&<small>Berikutnya dalam {timeLeft(advanceAt)} detik</small>}{!exam&&<><button className="link" onClick={()=>show(!trans)}>{trans?'Sembunyikan':'Tampilkan'} transkrip</button>{trans&&<div className="stack"><div className="pre english">{q.script||'Belum ada transkrip.'}</div><LanguageHelp text={q.script} translation={q.translation||notes[q.id]?.[1]}/></div>}</>}</>}
+ {parts.length>0?<><p>Choose the underlined part that must be changed.</p><div className="sentence english" lang="en">{parts.map((v,i)=>i%2?<button disabled={shown} className={tone((i-1)/2)} key={i} onClick={()=>choose('ABCD'[(i-1)/2])}>{v}<small>{'ABCD'[(i-1)/2]}</small></button>:v)}</div></>:<><div className="english" lang="en">{q.stem||'Choose the best answer.'}</div>
+ <div className="choices">{q.options.map((v,i)=><button key={i} lang="en" disabled={shown} onClick={()=>choose('ABCD'[i])} className={'option'+tone(i)}><b>{'ABCD'[i]}</b>{v}</button>)}</div></>}
+ <div className="spread">{!listen&&<button className="btn" disabled={r.index===board[0].i} onClick={()=>jump(r.index-1)}><ChevronLeft/>Kembali</button>}<button className="btn primary" onClick={goNext}>{last?'Selesaikan':'Berikutnya'}<ChevronRight/></button></div>
+ {shown&&<Explanation q={q} answer={answer}/>}
+ </section>
+ {s!=='R'&&navigatorPanel()}
+ </div>{s==='R'&&navigatorPanel()}
+ </main>
+ {dialog&&<Modal title={dialog==='leave'?'Simpan dan keluar?':'Akhiri bagian ini?'} close={()=>ask('')}><p>{dialog==='leave'?(exam?'Waktu ujian tetap berjalan. Audio yang telah diputar tidak dapat diulang.':'Sesi dapat dilanjutkan dari dashboard.'):board.filter(v=>!r.answers[v.q.id]).length+' soal belum dijawab. Jawaban akan dikunci.'}</p><div className="row"><button className="btn" onClick={()=>ask('')}>Batal</button><button className="btn primary" onClick={()=>{if(dialog==='leave'){patchRun({spent:spent()});go('dashboard')}else end()}}>{dialog==='leave'?'Keluar':'Konfirmasi'}</button></div></Modal>}
+ </div>
+ function navigatorPanel(){return <div className="card stack navigator"><h3>Navigasi soal</h3><div className="numbers">{board.map(({q:a,i},j)=><button disabled={listen} title={r.flags.includes(a.id)?'Ditandai':r.answers[a.id]?'Terjawab':'Belum dijawab'} key={a.id} className={(r.answers[a.id]?'filled ':'')+(i===r.index?'active ':'')+(r.flags.includes(a.id)?'flag':'')} onClick={()=>jump(i)}>{j+1}</button>)}</div><small>Terisi = dijawab · Bingkai = aktif{exam&&!listen?' · Jingga = ditandai':''}</small><button className="btn" onClick={()=>ask('finish')}>{exam?'Akhiri bagian':'Akhiri latihan'}</button></div>}
+}
+function statsTime(r:Run){return Object.values(r.spent).reduce((a,b)=>a+b,0)}

@@ -5,8 +5,8 @@
 - [x] Layout dan navigasi responsif
 - [x] Dashboard dan materi
 - [x] Audio dan transkrip
-- [ ] Structure dan Reading
-- [ ] Simulasi dan hasil
+- [x] Structure dan Reading
+- [x] Simulasi dan hasil
 - [x] Pembahasan, ulasan dan kosakata
 - [x] Analitik dan jadwal
 - [ ] QA desktop dan seluler
