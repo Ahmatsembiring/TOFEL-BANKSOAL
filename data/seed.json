@@ -4305,9 +4305,9 @@
    "stem": "Which of the following would be the most appropriate title for this passage?",
    "options": [
     "George Washington's Life in the White House",
-    "The Burning of the VVhite House",
+    "The Burning of the White House",
     "The Early History of the White House",
-    "Presidential Policies of Early U.s. Presidents"
+    "Presidential Policies of Early U.S. Presidents"
    ],
    "key": "C",
    "group": "3-15",
@@ -4332,10 +4332,10 @@
    "n": 2,
    "stem": "Why did George Washington NOT live in the White House?",
    "options": [
-    "It had been burned by the British,",
+    "It had been burned by the British.",
     "He did not like the architectural features.",
-    "He did not want to suffer the",
-    "inconveniences that the Adamses had suffered. Construction had not yet been completed."
+    "He did not want to suffer the inconveniences that the Adamses had suffered.",
+    "Construction had not yet been completed."
    ],
    "key": "D",
    "group": "3-15",
@@ -4386,7 +4386,7 @@
    "id": "OneR4",
    "sec": "R",
    "n": 4,
-   "stem": "It can be inferred fiom the passage that John Adams was",
+   "stem": "It can be inferred from the passage that John Adams was",
    "options": [
     "the first president Of the United States",
     "the second president of the United States",
@@ -4414,12 +4414,12 @@
    "id": "OneR5",
    "sec": "R",
    "n": 5,
-   "stem": "The author most likely discusses the \"staircase\" in line 5 in 01tler to",
+   "stem": "The author most likely discusses the \"staircase\" in line 5 in order to",
    "options": [
     "show the elegance of the new White House",
     "explain the architectural features added by Jefferson",
     "demonstrate what had to be rebuilt after the fire",
-    "plXjvide an example of an inconvenience in the White House"
+    "provide an example of an inconvenience in the White House"
    ],
    "key": "D",
    "group": "3-15",
@@ -5147,7 +5147,7 @@
     "additional ways to observe the falls steps taken by' government agencies to protect the falls",
     "a detailed description of the division of the falls between the US. and Canada",
     "fürther problems that are destroying",
-    "{he area around the falls"
+    "the area around the falls"
    ],
    "key": "B",
    "group": "3-19",
@@ -5366,7 +5366,7 @@
    "id": "OneR39",
    "sec": "R",
    "n": 39,
-   "stem": "How did the publication of Moby Dick affect Nielxil]e's popularity?",
+   "stem": "How did the publication of Moby Dick affect Melville's popularity?",
    "options": [
     "His popularity increased immediatelv-",
     "It had no effect on his popularity,",
@@ -5455,7 +5455,7 @@
     "the Great Depression",
     "the benefits of Franklin Delano Roosevelt's New Deal",
     "the New Deal and one of its controversies",
-    "I D } bankruptcy courts and soup kitchens"
+    "bankruptcy courts and soup kitchens"
    ],
    "key": "C",
    "group": "3-23",
@@ -7550,7 +7550,7 @@
    "id": "ThreeR13",
    "sec": "R",
    "n": 13,
-   "stem": "Which of the following is NOT tme about electric charges?",
+   "stem": "Which of the following is NOT true about electric charges?",
    "options": [
     "Something can have either a positive charge or a negative charge.",
     "If one thing is positive and the other is negative, they will attract each other.",
@@ -7622,7 +7622,7 @@
    "id": "ThreeR16",
    "sec": "R",
    "n": 16,
-   "stem": "The \"path of least resistance\" in line IO is what type of path?",
+   "stem": "The \"path of least resistance\" in line 10 is what type of path?",
    "options": [
     "The easiest",
     "The strongest",
@@ -7646,7 +7646,7 @@
    "id": "ThreeR17",
    "sec": "R",
    "n": 17,
-   "stem": "The word \"zigzags\" in line IO indicates that something",
+   "stem": "The word \"zigzags\" in line 10 indicates that something",
    "options": [
     "curves",
     "moves directly",
@@ -8342,7 +8342,7 @@
    "id": "ThreeR46",
    "sec": "R",
    "n": 46,
-   "stem": "The word \"medium\" in line IO could best be replaced by",
+   "stem": "The word \"medium\" in line 10 could best be replaced by",
    "options": [
     "social milieu",
     "means of expression",
@@ -10547,7 +10547,7 @@
    "stem": "Which of the following is NOT true about Borglum ?",
    "options": [
     "He began Mount Rushmore around the age of sixty.",
-    "He predicted that Mount RushmQre would be finished around 1932.",
+    "He predicted that Mount Rushmore would be finished around 1932.",
     "Mount Rushmore was finished when Borglum predicted it would be.",
     "Borglum worked on Mount Rushmore for more than a decade."
    ],
@@ -11432,7 +11432,7 @@
    "id": "AR1",
    "sec": "R",
    "n": 1,
-   "stem": "Whichofthe following does the passage mainly discuss?",
+   "stem": "Which of the following does the passage mainly discuss?",
    "options": [
     "Clusters and superclusters of galaxies",
     "An astronomical problem that has never been solved",
@@ -11460,7 +11460,7 @@
    "id": "AR2",
    "sec": "R",
    "n": 2,
-   "stem": "word evenly in line 1 is closest in meaning to",
+   "stem": "The word evenly in line 1 is closest in meaning to",
    "options": [
     "uniformly",
     "predictably",
@@ -11490,10 +11490,10 @@
    "n": 3,
    "stem": "What conclusion can be made about galaxies that are not found in clusters?",
    "options": [
-    "They. have never been observed.",
+    "They have never been observed.",
     "They are larger than other galaxies.",
     "They are not actually galaxies but parts of galaxies.",
-    "'Ihey are outnumbered by galaxies that do occur in clusters."
+    "They are outnumbered by galaxies that do occur in clusters."
    ],
    "key": "D",
    "group": "6-2",
@@ -11544,7 +11544,7 @@
    "id": "AR5",
    "sec": "R",
    "n": 5,
-   "stem": "'Ihe author would probably characterize the existence of clusters of supercfusters as",
+   "stem": "The author would probably characterize the existence of clusters of superclusters as",
    "options": [
     "impossible",
     "surprising",
@@ -11712,7 +11712,7 @@
    "id": "AR11",
    "sec": "R",
    "n": 11,
-   "stem": "Which of the following is NOT true about the \"dark matler\" rnentioned in iine 30?",
+   "stem": "Which of the following is NOT true about the \"dark matter\" mentioned in line 30?",
    "options": [
     "It is impossible to observe directly.",
     "It may include black holes.",
@@ -12132,12 +12132,12 @@
    "id": "AR26",
    "sec": "R",
    "n": 26,
-   "stem": "According to the passage, which of the following is NOT a characteristic of arnphibians?",
+   "stem": "According to the passage, which of the following is NOT a characteristic of amphibians?",
    "options": [
-    "They have three-chambered",
-    "hearts.",
+    "They have three-chambered hearts.",
     "They lay eggs without shells.",
-    "They have claws on their toes. They are cold-blooded."
+    "They have claws on their toes.",
+    "They are cold-blooded."
    ],
    "key": "C",
    "group": "6-7",
@@ -12188,11 +12188,11 @@
    "id": "AR28",
    "sec": "R",
    "n": 28,
-   "stem": "According to the passage, the term double tnetwnorphosis (line 14) refers to the fact that amphibians",
+   "stem": "According to the passage, the term double metamorphosis (line 14) refers to the fact that amphibians",
    "options": [
     "first breathe through their gills, then through their lungs, then through their skin",
-    "change both the shape of their bodies dnd the way in which thev lay eggs",
-    "first live in the water, then on land, then in rntjd in the bottom of ponds and lakes",
+    "change both the shape of their bodies and the way in which they lay eggs",
+    "first live in the water, then on land, then in mud in the bottom of ponds and lakes",
     "change both their methods of breathing and their feeding habits"
    ],
    "key": "D",
@@ -12219,7 +12219,7 @@
    "stem": "It can be inferred from the passage that amphibians' ability to breathe through their skin is especially uses ful during the",
    "options": [
     "summer",
-    "fan",
+    "fall",
     "winter",
     "spring"
    ],
@@ -12412,11 +12412,11 @@
    "id": "AR36",
    "sec": "R",
    "n": 36,
-   "stem": "The word he inline IO refers to",
+   "stem": "The word he in line 10 refers to",
    "options": [
     "Pat Sullivan",
     "Felix the Cat",
-    "MaxFleischer",
+    "Max Fleischer",
     "Ko Ko the Clown"
    ],
    "key": "B",
@@ -12528,7 +12528,7 @@
    "options": [
     "Walt DiÅney",
     "Hanna and Barbera",
-    "tJnited Productions of America",
+    "United Productions of America",
     "Warner Brothers"
    ],
    "key": "C",
@@ -12664,7 +12664,7 @@
    "id": "AR45",
    "sec": "R",
    "n": 45,
-   "stem": "*Ihe first paragraph focuses on which aspect of fog?",
+   "stem": "The first paragraph focuses on which aspect of fog?",
    "options": [
     "its dangers",
     "its composition",
@@ -15055,11 +15055,11 @@
   }
  ],
  "passages": {
-  "3-15": "The White House, the official home of the United States president, was not built in time for\nGeorge Washington to live in it. It was begun in 1792 and was ready for its first inhabitants, President\nand Mrs. John Adams, who moved in on November l, I SOO. When the Adamses moved in, the White\nHouse was not yet complete, and the Adarnses suffered many inconveniences; for example the main\nstaircase was incomplete, which hindered movement floor to floor, and the future laundry y•ard\n'svas merely a pool of mud, so wet laundry was hung in the unfinished East Room to dry, Thomas\nJefferson, the third president, improved the comfort of the White House in many respects and added\nnew architectural features such as the terraces an the east and west ends.\nVVhen the British forces burned the White House on August 24, 1814, President Madison was\nto leave. All that remained after the fire was the exterior walls; the interwr was completely\ndestroyed, It was not until December of 1 Sl 7 that the following president, James Monroe, was able to\nmove into a rebuilt residence. Since theni the White House has continued to be modified but has been\ncontinuously occupied by each succeeding C.S. president,",
-  "3-17": "Algae is a primitive form of life, a single-celled or simple multiple-celled organism that is able to\nconduct the process of photosynthesis. 11 is generally found in water but can also be found elsewhere,\ngrowing on such surfaces as mcks or trees. The various types of algae are classified acccnxiing to\npigment,\nBluegreen algae, or Cyanophyta, Can grow at very high temperatures and under high•intensity\nlight- This is a microscopic type of algae, and some species consist of only one cell. Blue-green algae is\nthe oldest form of life with photosynthetic capabilities, and fossilized remains of this type of algae\nmore than 3.4 billion years old have been found in parts of Afrjca.\nGiven algae. or Chlorophyta, is generally found in fresh water. It reproduces on the surfaces of\nenclosed bodies of water such as ponds or lakes and has the appearance of a fuzzy green coating on the\nwater, In large quantities. this type of algae may reptoduee enough 10 give a green color to an entire\nlake.\nalgae, or Phaeophy!ä. grows in shallow, temperate water, This type of algae is the largest in\nsize and is most recognizable as a type of seaweed; kelp is a type of braun algae that has grown to\nf 15) lengths of LIP to 200 feet, Its long stalks Can be enmeshed on the ocean floor, or it can float freely on the\nocean's surface,\nRed algae, or Rhodophyta, is a small, delicate organism found in the deep waters of the subtropics,\nwhere it often grows with coral. This type of algae has an essential IOIe in the formation of coral reefs:\nit secretes lime from the seawater to foster the formation of limestone deposits.",
-  "3-19": "Niagara Falls, one of the most famous North American natural wonders, has long been a popular\ntourist destination, Tourists today flock to see the falls that actually constitute Niagara Falls: the\n173-footJhigh Horseshoe Falls on the Canadian side of the Niagara River in the Canadian province of\nOntario and the IS2.foot.high American Falls on the C.S. side ot' the river in the state of New York.\n(5' Approximately 85 percent of the v.ater that goes over the falls actually goes over Horseshoe Falls, with\nthe rest going over American Falls.\nMost visitors come bemveen April and October, and it is quite a popular activity to take a steamer\nout onto the river and right up to the base of the falls fora close-up view. It is also possible to get a\nspectacular view of the falls from the strategic locations along the Niagara River, such as Prospect\nf IO) Point or Table Rock. or f10tn one of the four obsertation towers which have heights up to 500 feet.\nTourists have been visiting Niagara Falls in large numbers since the 1800': annual visitation now\naverages above IO million visitors per year, Because of concern that all these tourists would\ninadvertentlv destrov the natural beautv of this scenic vs.onder. the State of New York in 1885 created\nNiagara Falls Park in order to protect the land surrounding American Falls. A year later Canada\ncreated Queen Victoria Park on Ihe Canadian side of the Niagara, mound Horseshoe Falls. With the\narea surrounding the falls under thc jurisdiction of government agencies, appropriate steps could be\ntaken to preserve the pristine beauty of the area.",
-  "3-21": "Hetman Mélville, an American author best known today for his novel Moby Dick, was actually\nmore popular during his lifetime for some of his other works, He traveled extensivelv and used the\nknowledge gained during his travels as the basis for his early noxels In 1837, at the age of eighteen,\nMelville signed as a cabin boy on a mervhant ship that was to sail from his Massachusetts home to\nLiverpool, England. His experiences on this trip served as a basis fijr the novel Redburn (1 849), In 1841\nMellille set out on a whaling ship headed for the South Seas. After jumping ship in Tahiti, he wandered\naround the islands of Tahiti and Moonea. This South Sea island sojourn was a backdrop to the novel\nOynoo {1847}. After thiee years away from home, Melville joined up Wilh C.S. naval frigate that was\nreturning to the eastern United States around Cape Horn, The noxel White-Jacket Cl 850) describes this\n110) lengthy voyage as a navy seaman.\nWith the publication of these early adxenture novels, Melville developed a stiong and loyal\nFollowing among readers eager for his tales of exotic places and situations. However, in 1851, with the\npublication of .lfobv Dick. Melville's popularity started to diminish. Moby Dick, on one level the saga of\nthe hunt for the great white whale, was also a heavily symbolic allegory of the heroic struggle of\nhumanity against the universe. The public was not neady for Melville's literary metamorphosis from\nromantic adventure to philosophical svmbolism. It is ironic that the novel that served to diminish\npopularity dunny his lifetime is the one for which he is best known today.",
-  "3-23": "The Works Progress Administration (W PA) vva.s formed in 1935 during the height of the Great\nDepression as part of Franklin Delano Roosevelé; New Deal package to bring the economy\naround and provide relief for the millions of unemployed thoughout the country; the goal of the\nprogram was to maintain peoples' skills and respect by providing work to as many as possible during\nthis period of massive unemployment. For the eight years that the WPA was in existence from 1935 to\n1943, the WPA was responsible for providing jobs to approximately eight million people at a cost of\nmore than eleven billion dollars,\nOne of the mote controversial programs of the WPA was the Federal Arts Project. a program to\nemploy artists full-time at such tasks as painting murals in libraries, theaters, train stations, and\nairports teaching various techniques of arti and preparing a comprehensive study of Amencan crafts.\nCriticism of the program centered on vchat was perceived as the frivolity of supporting the arts at a\ntime when millions were starving, industry was sagging, farms were barren, and all that could flourish\nwere bankruptcy courts and SOUP kitchens,",
+  "3-15": "The White House, the official home of the United States president, was not built in time for\nGeorge Washington to live in it. It was begun in 1792 and was ready for its first inhabitants, President\nand Mrs. John Adams, who moved in on November 1, 1800. When the Adamses moved in, the White\nHouse was not yet complete, and the Adamses suffered many inconveniences; for example, the main\nstaircase was incomplete, which hindered movement from floor to floor, and the future laundry yard\nwas merely a pool of mud, so wet laundry was hung in the unfinished East Room to dry. Thomas\nJefferson, the third president, improved the comfort of the White House in many respects and added\nnew architectural features such as the terraces on the east and west ends.\nWhen the British forces burned the White House on August 24, 1814, President Madison was\nforced to leave. All that remained after the fire was the exterior walls; the interior was completely\ndestroyed. It was not until December of 1817 that the following president, James Monroe, was able to\nmove into a rebuilt residence. Since then, the White House has continued to be modified but has been\ncontinuously occupied by each succeeding U.S. president.",
+  "3-17": "Algae is a primitive form of life, a single-celled or simple multiple-celled organism that is able to\nconduct the process of photosynthesis. It is generally found in water but can also be found elsewhere,\ngrowing on such surfaces as rocks or trees. The various types of algae are classified according to\npigment.\nBlue-green algae, or Cyanophyta, can grow at very high temperatures and under high-intensity\nlight. This is a microscopic type of algae, and some species consist of only one cell. Blue-green algae is\nthe oldest form of life with photosynthetic capabilities, and fossilized remains of this type of algae\nmore than 3.4 billion years old have been found in parts of Africa.\nGreen algae, or Chlorophyta, is generally found in fresh water. It reproduces on the surfaces of\nenclosed bodies of water such as ponds or lakes and has the appearance of a fuzzy green coating on the\nwater. In large quantities, this type of algae may reproduce enough to give a green color to an entire\nlake.\nBrown algae, or Phaeophyta, grows in shallow, temperate water. This type of algae is the largest in\nsize and is most recognizable as a type of seaweed; kelp is a type of brown algae that has grown to\nlengths of up to 200 feet. Its long stalks can be enmeshed on the ocean floor, or it can float freely on the\nocean's surface.\nRed algae, or Rhodophyta, is a small, delicate organism found in the deep waters of the subtropics,\nwhere it often grows with coral. This type of algae has an essential role in the formation of coral reefs:\nit secretes lime from the seawater to foster the formation of limestone deposits.",
+  "3-19": "Niagara Falls, one of the most famous North American natural wonders, has long been a popular\ntourist destination. Tourists today flock to see the two falls that actually constitute Niagara Falls: the\n173-foot-high Horseshoe Falls on the Canadian side of the Niagara River in the Canadian province of\nOntario and the 182-foot-high American Falls on the U.S. side of the river in the state of New York.\nApproximately 85 percent of the water that goes over the falls actually goes over Horseshoe Falls, with\nthe rest going over American Falls.\nMost visitors come between April and October, and it is quite a popular activity to take a steamer\nout onto the river and right up to the base of the falls for a close-up view. It is also possible to get a\nspectacular view of the falls from the strategic locations along the Niagara River, such as Prospect\nPoint or Table Rock, or from one of the four observation towers which have heights up to 500 feet.\nTourists have been visiting Niagara Falls in large numbers since the 1800's, annual visitation now\naverages above 10 million visitors per year. Because of concern that all these tourists would\ninadvertently destroy the natural beauty of this scenic wonder, the State of New York in 1885 created\nNiagara Falls Park in order to protect the land surrounding American Falls. A year later Canada\ncreated Queen Victoria Park on the Canadian side of the Niagara, around Horseshoe Falls. With the\narea surrounding the falls under the jurisdiction of government agencies, appropriate steps could be\ntaken to preserve the pristine beauty of the area.",
+  "3-21": "Herman Melville, an American author best known today for his novel Moby Dick, was actually\nmore popular during his lifetime for some of his other works. He traveled extensively and used the\nknowledge gained during his travels as the basis for his early novels. In 1837, at the age of eighteen,\nMelville signed as a cabin boy on a merchant ship that was to sail from his Massachusetts home to\nLiverpool, England. His experiences on this trip served as a basis for the novel Redburn (1849). In 1841\nMelville set out on a whaling ship headed for the South Seas. After jumping ship in Tahiti, he wandered\naround the islands of Tahiti and Moorea. This South Sea island sojourn was a backdrop to the novel\nOmoo (1847). After three years away from home, Melville joined up with a U.S. naval frigate that was\nreturning to the eastern United States around Cape Horn. The novel White-Jacket (1850) describes this\nlengthy voyage as a navy seaman.\nWith the publication of these early adventure novels, Melville developed a strong and loyal\nfollowing among readers eager for his tales of exotic places and situations. However, in 1851, with the\npublication of Moby Dick, Melville's popularity started to diminish. Moby Dick, on one level the saga of\nthe hunt for the great white whale, was also a heavily symbolic allegory of the heroic struggle of\nhumanity against the universe. The public was not ready for Melville's literary metamorphosis from\nromantic adventure to philosophical symbolism. It is ironic that the novel that served to diminish\nMelville's popularity during his lifetime is the one for which he is best known today.",
+  "3-23": "The Works Progress Administration (WPA) was formed in 1935 during the height of the Great\nDepression as part of President Franklin Delano Roosevelt's New Deal package to bring the economy\naround and provide relief for the millions of unemployed throughout the country; the goal of the\nprogram was to maintain peoples' skills and respect by providing work to as many as possible during\nthis period of massive unemployment. For the eight years that the WPA was in existence from 1935 to\n1943, the WPA was responsible for providing jobs to approximately eight million people at a cost of\nmore than eleven billion dollars.\nOne of the more controversial programs of the WPA was the Federal Arts Project, a program to\nemploy artists full-time at such tasks as painting murals in libraries, theaters, train stations, and\nairports, teaching various techniques of art, and preparing a comprehensive study of American crafts.\nCriticism of the program centered on what was perceived as the frivolity of supporting the arts at a\ntime when millions were starving, industry was sagging, farms were barren, and all that could flourish\nwere bankruptcy courts and soup kitchens.",
   "4-14": "Sharpshooter Annie Oakley is a mainstay in the folklore of the Old West. Born Phoebe Ann Moses\nin 1860, Annie learned to shoot at a very young age out of necessity: she hunted for birds and small\ngame animals to help feed her family and to make some extra money by supplying the local hotel\nrestaurant with her catch. She soon became known for her excellent marksmanship and began taking\npart in shooting competitions at a very young age. It was rather unusual for a young girl not only to\ntake part in such competitions but to win over older, more experienced male competitors. At the age of\nfifteen, she defeated Frank Butler, a professional marksman, in a competition. She and Butler were\nmarried a year later, and together they took part in shooting exhibitions.\nIn 1885, they joined probably the most famous of all western shows, Buffalo Bill's Wild West\ntouring show. As part of their act, Annie shot a cigarette out of her husband's mouth; Frank Butler's\nparticipation in this part of the act clearly demonstrated his faith in his wife's shooting ability. Annie\nalso accepted volunteers from the audience to take part in her act, and on one occasion, while touring\nEurope, she even shot a cigarette out of the mouth of Crown Prince Wilhelm of Germany.",
   "4-16": "To understand the forces behind thunder and lightning, one must recall basic information about\nelectricity, that things can become either positively or negatively charged with electricity and that two\nthings with opposite charges will attract each other. As the opposite charges become stronger, the\nattraction becomes greater, eventually the attraction becomes strong enough to result in a discharge\nthat makes the two things electrically neutral again.\nLightning results when one cloud full of moisture develops an opposite charge in relation to\nanother cloud. The pressure continues to build until there is enough pressure to break down the air\nseparating the two clouds. A discharge occurs to neutralize the opposite charges in the two clouds, and\nthis discharge is what we see as lightning. As this discharge of lightning is occurring, the lightning\nfollows the \"path of least resistance\"; it therefore does not follow a straight line but zigzags in order to\nfind the easiest route.\nThunder occurs during the discharge of electricity. As the discharge occurs, the air in the vicinity\nexpands and contracts rapidly; the rushing air currents collide, causing the sound that we hear as\nthunder. Light travels much faster than sound (the speed of light is 186,284 miles per second, while the\nspeed of sound is 1,100 feet per second), so we see the light first and then hear the sound later. Of\ncourse, the farther away the thunder and lightning are, the greater the lapsed time between the two. In\nfact the amount of lapsed time between the two can be used to determine how far away the thunder\nand lightning are.",
   "4-18": "The cliff dwellings of the southwestern United States provide another mystery to intrigue\narcheologists. Located in the Four Corners area of the U.S., where Colorado, Utah, Arizona, and New\nMexico meet, the cliff dwellings were constructed during the Great Pueblo period, from approximately\n1050 to 1300. The cliff dwellings are whole series of contiguous rooms built in layers into the sides of\ncliffs. The sleeping rooms of the cliff dwellings were very tiny, often only one to two meters wide and\nlittle more than one meter high, and they were built in complexes of up to several hundred rooms\ntogether. The front rooms of the complexes were considerably larger. These larger rooms were\napparently the rooms where daily life took place.\nWhen the cliff dwellings were first found by explorers, they had been abandoned. Archeologists\ntoday are uncertain as to when or why they were abandoned and where the inhabitants went. There is\nsome evidence, however, that the inhabitants left the cliff dwellings near the end of the thirteenth\ncentury because of a serious drought that is known to have occurred in the area from 1276 to 1299.\nArcheologists believe that the inhabitants could have left the cliff dwellings to move southwest and\nsoutheast. Today the descendants of the cliff dwellers are probably members of the Native American\ntribes of that area.",
@@ -15070,10 +15070,10 @@
   "5-18": "Carbon dating can be used to estimate the age of any organic natural material; it has been used\nsuccessfully in archeology to determine the age of ancient artifacts or fossils as well as in a variety of\nother fields. The principle underlying the use of carbon dating is that carbon is a part of all living\nthings on Earth. Since a radioactive substance such as carbon-14 has a known half-life, the amount of\ncarbon-14 remaining in an object can be used to date that object.\nCarbon-14 has a half-life of 5,570 years, which means that after that number of years half of the\ncarbon-14 atoms have decayed into nitrogen-14. It is the ratio of carbon-14 to nitrogen-14 in that\nsubstance that indicates the age of the substance. If, for example, in a particular sample the amount of\ncarbon-14 is roughly equivalent to the amount of nitrogen-14, this indicates that roughly half of the\ncarbon-14 has decayed into nitrogen-14, and the sample is approximately 5,570 years old.\nCarbon dating cannot be used effectively in dating objects that are older than 80,000 years. When\nobjects are that old, much of the carbon-14 has already decayed into nitrogen-14, and the minuscule\namount that is left does not provide a reliable measurement of age. In the case of older objects, other\nage-dating methods are available, methods which use radioactive atoms with longer half-lives than\ncarbon has.",
   "5-20": "In the beginning of the nineteenth century, the American educational system was desperately in\nneed of reform. Private schools existed, but only for the very rich, and there were very few public\nschools because of the strong sentiment that children who would grow up to be laborers should not\n\"waste\" their time on education but should instead prepare themselves for their life's work. It was in\nthe face of this public sentiment that educational reformers set about their task. Horace Mann,\nprobably the most famous of the reformers, felt that there was no excuse in a republic for any citizen to\nbe uneducated. As Superintendent of Education in the state of Massachusetts from 1837 to 1848, he\ninitiated various changes, which were soon matched in other school districts around the country. He\nextended the school year from five to six months and improved the quality of teachers by instituting\nteacher education and raising teacher salaries. Although these changes did not bring about a sudden\nimprovement in the educational system, they at least increased public awareness as to the need for a\nfurther strengthening of the system.",
   "5-22": "In 1969, the Apollo I I astronauts made their historic landing on the surface of the Moon. This\nmomentous trip for humanity also provided scientists with an abundance of material for study; from\nrock and soil samples brought back from the Moon, scientists have been able to determine much about\nthe composition of the Moon as well as to draw inferences about the development of the Moon from its\ncomposition.\nThe Moon soil that came back on Apollo 1 1 contains small bits of rock and glass which were\nprobably ground from larger rocks when meteors impacted with the surface of the Moon. The bits of\nglass are spherical in shape and constitute approximately half of the Moon soil. Scientists found no\ntrace of animal or plant life in this soil.\nIn addition to the Moon soil, astronauts gathered two basic types of rocks from the surface of the\nMoon: basalt and breccia. Basalt is a cooled and hardened volcanic lava common to the Earth. Since\nbasalt is formed under extremely high temperatures, the presence of this type of rock is an indication\nthat the temperature of the Moon was once extremely hot. Breccia, the other kind of rock brought back\nby the astronauts, was formed during the impact of falling objects on the surface of the Moon. This\nsecond type of rock consists of small pieces of rock compressed together by the force of impact. Gases,\nsuch as hydrogen and helium, were found in some of the rocks, and scientists believe that these gases\nwere carried to the Moon by the solar wind, the streams of gases that are constantly emitted by the\nSun.",
-  "6-2": "Galaxies are not evenly distributed throughout the universe. A few are found\nalone, but almost all are grouped in formations termed galactic clusters. These\nformations should not be confused with stellar clusters, globular clusters of\nstars that exist within a galaxy. The size of galactic clusters varies enormously,\nwith some clusters containing only a dozen or so members and others con-\ntaining as many as 10,000. Moreover, galactic clusters themselves are part\nof larger clusters of clusters, termed superclusters. It is surmised that even\nclusters ot superclusters are possible.\nOur galaxy, the Milky Way, is part ofa galactic cluster called the Local\nGroup, which has twenty members and is typical in terms of the types of\ngalaxies it contains. There are three large spiral galaxies: Andromeda, the\nlargest galaxy in the group; the Milky Way, the second-largest galaxy; and\nthe Triangulum Spiral, the third largest. There are also four medium-sized\nspiral galaxies, including the Large Cloud of Magellan and the Small Cloud\nof Magellan. There are four regular elliptical galaxies; the remainder are\ndwarf ellipticals. Other than our own galaxy, only Andromeda and the\nClouds of Magellan can be seen with the naked eye, and the Clouds are\nvisible only from the.Southern Hemisphere.\nIn the vicinity of the Local Group are several clusters, each containing\naround twelve mernbers. The nearest cluster rich tn members is the Virgo\nCluster, which contains thousands of galaxies of all types. Like most large\nclusters, it emits X rays. The Local Group, the small neighboring clusters,\nand the Virgo Cluster form part of a much larger cluster of clusters the\nLocal Supercluster.\nThe existence of galactic clusters presented a riddle to scientists for many\nyears - thc \"missing mass\" problem. Clusters are presumably held together\nby the gravity generated by their members. However, measurements showed\nthat the galaxies did not have enough mass to explain their apparent stability.\nWhy didn't these clusters disintegrate? It is now thought that galaxies contain\ngreat amounts of \"dark matter,\" which cannot be directly observed but which\ngenerates gravitational pull. This matter includes gas, dust, burnt-out stars,\nand even black holes.",
-  "6-4": "The Roman alphabet took thousands of years to develop, from the picture\nwriting of the ancient Egyptians through modifications by Phoenicians,\n(Greeks, Romans. and others. Yet in just a dozen years, one man, Sequoyah,\ninvented an alphabet for the Cherokee people. Born in eastern Tennessee,\nSequoyah was a hunter and a silversmith his youth, as well as an able\nInterpreter who knew Spanish, French, and English,\nSequoyah wanted his people to have the secret of the \"talking leaves,\"\nas he called the books of white people, and so he set out to design a written\ntorm of Cherokee. His chief aim was to record his people's ancient tribal\ncustoms. He began by designing pictographs for every word in the Cherokee\nvocabulary. Reputedly his wite, angry at him for his neglect of garden and\nhouse, burned his notes, and he had to start over. This time, having concluded\nthat picture-writing was cumbersome, he made symbols tör the sounds of\nthe Cherokee language. Eventually he refined his system to eighty-five char-\nacters. which he borrowed from the Roman, Greeks and Hebrew alphalx•ts.\nHe presented this system to the Cherokee General Council in 1821, and it\nwas wholeheartedly approved. The response was phenomenal. Cherokees\nwho had struggled for months to learn English lettering in school picked up\nthe new system in days. Several books were printed in Cherokee, and in\nIS2S, a newspaper, the Cherokee Phoenix, was first published in the new\nalphabet. Sequoyah was acclaimed by his people.\nIn his later life, Sequoyah dedicated himself to the general advancement\nof his people. He went to Washington, D.C., as a reprensetative of the\nWestern tribes. He helped settle bitter differences among Cherokee after\ntheir iörced movetnent by the federal government to the Oklahoma territory\nin the 1830s. He died in Mexico in 1843 while searching for groups of lost\nCherokee. A statue of Sequoyah represents Oklahoma in the Statuary Hall\nin the Capitol building in Washington, D.C. However, he is probably chiefly\nremembered today because sequoias, the giant redwood trees of California,\nare named ibr him.",
-  "6-7": "For a long time, amphibians were confused with reptiles. Like reptiles, they\nhave three-chambered hearts and are cold-blooded. Some amphibians, such\nas salanvanders, are even shaped like lizards. However, unlike reptiles, am-\nphibi•åns never have claws on their toes or scales on their bodies. Furthermore,\nthe eggs of amphibians lack shells, so they must be laid in water or moist\nplaces.\nAmphibians were the first creatures to spend sizable amounts of their\nlives on land. The larvae of most amphibians, such as frog tadpoles, are\nborn with gills and live in water. However, their gills disappear as they\ndevelop lungs. Most retain the ability to breathe through the moist surface\nof their skin. This comes in handy when they hibernate in the bottom mud\nof lakes and ponds during the coldest months. They take in the small amount\nof oxygen they need through their skin. Some amphibians undergo what is\nknown as a \"double metamorphosis,\" changing not only from gill breathers\nto lung breathers but also flom vegetarians to insectivores.\nAlthough the amphibian class is rather small in number of species, it\nshows great diversity. There are three major types. The caecilians of the\ntropics are long, legless, burrowing creatures. Caudate amphibians, such as\nnewts and salamanders, mostly have long tails and stubby legs. Salientians,\nwhich include both frogs and toads, are tailless as adults and have powerful\nhind legs. Toads diflC•r frotn frogs primarily in that have skin.",
-  "6-8": "The first anitnated film, Humorous P/ld-ses of Funny Faces, was made in 1906\nby newspaper illustrator Jatnes Blackton. He filmed faces that were drawn\non a blackboard in progressive stages. In New York City, Winsor McCay\nexhibited his most famous films, Little Nento (1910) and Genie the Dtnosaur\n(1914). His films teatured fluid motion and characters with individual per-\nsonalities. For the first time, characters drawn of lines seemed to live on the\nscreen. In 1914, John R. Bray streamlined the aninvation process, using\n•assentbly-line techniques to turn out cartoons.\nBy 1915, fillü studios began producing cartoon senes. The Pat Sullivan\nstudio produced the series featuring Felix the Cat. He became one of the\njnost beloved characters of the silent-filin era. The Max Fleischer studio\nproduced series starring Ko-Ko the Clown and, later, Betty Boop and Popeye.\nThe first cartoon with sound was Steantbout IVillie (1923), which intro-\nduced Mickey Mouse. This filin was produced by Walt Disney, the most\nfatuous of Alnerican animators. HIS early success enabled Disney to train\nhis animators in anatomy, acting, drawing, and motion studies. The results\nof this are apparent in Snote i!'hite and the Sevent Dwarfs (1937), the first\nfull-length animated feature. It became an instant success, and still remains\npopular. Other important Disney films followed.\nWarner Brothers' studio challenged Disney for leadership in the field with\ncartoons starring Bugs Bunny, Daffy Duck, and other characters. These films\nwere fakter-paced and featured slapstick humor. in the 1950s, •a group of\nanima t' jrs splintered otffrom Disney and )rmed United Produc t ion ofAmerica,\nwhich rejected Disney's realism and employed a bold, modernistic approach.\nIn the 1950s, children's cartoons began to be broadcast on Saturday\nInorning televi<ion and, later, in pritne time. Among the most successful\nwere those made by William Hanna and Joseph Barbera, such as those\nfeaturing Yogi Bear and the Flintstones.\ntull-lengtll animated film Im-•came popular again in the 1980s and\n'90s. Producer Steven Spielberg released his first animated film, An American\nTai! 19S6), and Disney began a series of remarkable annual hits with The\nLittle Mennuid (1989). \\X'IIO Framed Roger Rabbit? (1988), a joint production\nof Spielberg and Disney, blurred the lines between live action and animation.\nAnitnation returned to prime-tirne television with the Fox Network's The\nSnnPsons. Anitnator.s had experimented with computer animation as early\nas the 1950s, but Toy Story (1995) was the first full-length film to be entirely\ncoinputer anirnated. These developments promise to bring about the most\nexciting era in animation since its heyday.",
-  "6-10": "Fog is a cloud in contact with or just above the surface of land or sea. It\ncan be a major environmental hazard. Fog on highways can cause chain-re-\naction accidents involving dozens of cars. Delays and shutdowns at airport»\ncan cause economic losses to airlines and inconvenience to thousands of\ntravelers. Fog at sea has always been a danger to navigation. Today, with\nsupertankers carrying vast quantities of oil, fog increases the possibility of\nca.tastrophic oil spills.\nThe most common type of foxn radiation fog, forms at night, when moist\natr near the ground loses warmth through radiation on a clear night. This\ntype of flig often occurs in valleys, such as California's San Joaquin Valley.\nAnother common type, advection fog, results from the movement of warm,\nwet air over cold ground. The air loses temperature to the ground and\ncondensation sets in. This type of fog often occurs along the California coast\nand the shores of the Great Lakes. Advection fog also forms when air\nassociated with a warm ocean current blows across the surface of a cold\ncurrent. The thick fogs of the Grand Banks off Newfoundland, Canada, are\nlargely of this origin, because here the Labrador Current comes in contact\nwith the warm Gulf Stream.\nTwo other types of fog are somewhat more unusual. Frontal tog occurs\nwhen two fronts •of different temperatures meet, and rain from the warm\nfront falls into the colder one, saturating the air. Steam tag appears when\ncold air picks up moisture by moving over warmer water."
+  "6-2": "Galaxies are not evenly distributed throughout the universe. A few are found\nalone, but almost all are grouped in formations termed galactic clusters. These\nformations should not be confused with stellar clusters, globular clusters of\nstars that exist within a galaxy. The size of galactic clusters varies enormously,\nwith some clusters containing only a dozen or so members and others con-\ntaining as many as 10,000. Moreover, galactic clusters themselves are part\nof larger clusters of clusters, termed superclusters. It is surmised that even\nclusters of superclusters are possible.\nOur galaxy, the Milky Way, is part of a galactic cluster called the Local\nGroup, which has twenty members and is typical in terms of the types of\ngalaxies it contains. There are three large spiral galaxies: Andromeda, the\nlargest galaxy in the group; the Milky Way, the second-largest galaxy; and\nthe Triangulum Spiral, the third largest. There are also four medium-sized\nspiral galaxies, including the Large Cloud of Magellan and the Small Cloud\nof Magellan. There are four regular elliptical galaxies; the remainder are\ndwarf ellipticals. Other than our own galaxy, only Andromeda and the\nClouds of Magellan can be seen with the naked eye, and the Clouds are\nvisible only from the Southern Hemisphere.\nIn the vicinity of the Local Group are several clusters, each containing\naround twelve members. The nearest cluster rich in members is the Virgo\nCluster, which contains thousands of galaxies of all types. Like most large\nclusters, it emits X rays. The Local Group, the small neighboring clusters,\nand the Virgo Cluster form part of a much larger cluster of clusters the\nLocal Supercluster.\nThe existence of galactic clusters presented a riddle to scientists for many\nyears - the \"missing mass\" problem. Clusters are presumably held together\nby the gravity generated by their members. However, measurements showed\nthat the galaxies did not have enough mass to explain their apparent stability.\nWhy didn't these clusters disintegrate? It is now thought that galaxies contain\ngreat amounts of \"dark matter,\" which cannot be directly observed but which\ngenerates gravitational pull. This matter includes gas, dust, burnt-out stars,\nand even black holes.",
+  "6-4": "The Roman alphabet took thousands of years to develop, from the picture\nwriting of the ancient Egyptians through modifications by Phoenicians,\nGreeks, Romans, and others. Yet in just a dozen years, one man, Sequoyah,\ninvented an alphabet for the Cherokee people. Born in eastern Tennessee,\nSequoyah was a hunter and a silversmith in his youth, as well as an able\nInterpreter who knew Spanish, French, and English,\nSequoyah wanted his people to have the secret of the \"talking leaves,\"\nas he called the books of white people, and so he set out to design a written\nform of Cherokee. His chief aim was to record his people's ancient tribal\ncustoms. He began by designing pictographs for every word in the Cherokee\nvocabulary. Reputedly his wife, angry at him for his neglect of garden and\nhouse, burned his notes, and he had to start over. This time, having concluded\nthat picture-writing was cumbersome, he made symbols for the sounds of\nthe Cherokee language. Eventually he refined his system to eighty-five char-\nacters. which he borrowed from the Roman, Greek and Hebrew alphabets.\nHe presented this system to the Cherokee General Council in 1821, and it\nwas wholeheartedly approved. The response was phenomenal. Cherokees\nwho had struggled for months to learn English lettering in school picked up\nthe new system in days. Several books were printed in Cherokee, and in\n1828, a newspaper, the Cherokee Phoenix, was first published in the new\nalphabet. Sequoyah was acclaimed by his people.\nIn his later life, Sequoyah dedicated himself to the general advancement\nof his people. He went to Washington, D.C., as a representative of the\nWestern tribes. He helped settle bitter differences among Cherokee after\ntheir forced movement by the federal government to the Oklahoma territory\nin the 1830s. He died in Mexico in 1843 while searching for groups of lost\nCherokee. A statue of Sequoyah represents Oklahoma in the Statuary Hall\nin the Capitol building in Washington, D.C. However, he is probably chiefly\nremembered today because sequoias, the giant redwood trees of California,\nare named for him.",
+  "6-7": "For a long time, amphibians were confused with reptiles. Like reptiles, they\nhave three-chambered hearts and are cold-blooded. Some amphibians, such\nas salamanders, are even shaped like lizards. However, unlike reptiles, am-\nphibians never have claws on their toes or scales on their bodies. Furthermore,\nthe eggs of amphibians lack shells, so they must be laid in water or moist\nplaces.\nAmphibians were the first creatures to spend sizable amounts of their\nlives on land. The larvae of most amphibians, such as frog tadpoles, are\nborn with gills and live in water. However, their gills disappear as they\ndevelop lungs. Most retain the ability to breathe through the moist surface\nof their skin. This comes in handy when they hibernate in the bottom mud\nof lakes and ponds during the coldest months. They take in the small amount\nof oxygen they need through their skin. Some amphibians undergo what is\nknown as a \"double metamorphosis,\" changing not only from gill breathers\nto lung breathers but also from vegetarians to insectivores.\nAlthough the amphibian class is rather small in number of species, it\nshows great diversity. There are three major types. The caecilians of the\ntropics are long, legless, burrowing creatures. Caudate amphibians, such as\nnewts and salamanders, mostly have long tails and stubby legs. Salientians,\nwhich include both frogs and toads, are tailless as adults and have powerful\nhind legs. Toads differ from frogs primarily in that they have dry, warty skin.",
+  "6-8": "The first animated film, Humorous Phases of Funny Faces, was made in 1906\nby newspaper illustrator James Blackton. He filmed faces that were drawn\non a blackboard in progressive stages. In New York City, Winsor McCay\nexhibited his most famous films, Little Nemo (1910) and Gertie the Dinosaur\n(1914). His films featured fluid motion and characters with individual per-\nsonalities. For the first time, characters drawn of lines seemed to live on the\nscreen. In 1914, John R. Bray streamlined the animation process, using\nassembly-line techniques to turn out cartoons.\nBy 1915, film studios began producing cartoon series. The Pat Sullivan\nstudio produced the series featuring Felix the Cat. He became one of the\nmost beloved characters of the silent-film era. The Max Fleischer studio\nproduced series starring Ko-Ko the Clown and, later, Betty Boop and Popeye.\nThe first cartoon with sound was Steamboat Willie (1928), which intro-\nduced Mickey Mouse. This film was produced by Walt Disney, the most\nfamous of American animators. His early success enabled Disney to train\nhis animators in anatomy, acting, drawing, and motion studies. The results\nof this are apparent in Snow White and the Seven Dwarfs (1937), the first\nfull-length animated feature. It became an instant success, and still remains\npopular. Other important Disney films followed.\nWarner Brothers' studio challenged Disney for leadership in the field with\ncartoons starring Bugs Bunny, Daffy Duck, and other characters. These films\nwere faster-paced and featured slapstick humor. In the 1950s, a group of\nanimators splintered off from Disney and formed United Production of America,\nwhich rejected Disney's realism and employed a bold, modernistic approach.\nIn the 1950s, children's cartoons began to be broadcast on Saturday\nmorning television and, later, in prime time. Among the most successful\nwere those made by William Hanna and Joseph Barbera, such as those\nfeaturing Yogi Bear and the Flintstones.\nThe full-length animated film became popular again in the 1980s and\n'90s. Producer Steven Spielberg released his first animated film, An American\nTail (1986), and Disney began a series of remarkable annual hits with The\nLittle Mermaid (1989). Who Framed Roger Rabbit? (1988), a joint production\nof Spielberg and Disney, blurred the lines between live action and animation.\nAnimation returned to prime-time television with the Fox Network's The\nSimpsons. Animators had experimented with computer animation as early\nas the 1950s, but Toy Story (1995) was the first full-length film to be entirely\ncomputer animated. These developments promise to bring about the most\nexciting era in animation since its heyday.",
+  "6-10": "Fog is a cloud in contact with or just above the surface of land or sea. It\ncan be a major environmental hazard. Fog on highways can cause chain-re-\naction accidents involving dozens of cars. Delays and shutdowns at airports\ncan cause economic losses to airlines and inconvenience to thousands of\ntravelers. Fog at sea has always been a danger to navigation. Today, with\nsupertankers carrying vast quantities of oil, fog increases the possibility of\ncatastrophic oil spills.\nThe most common type of fog, radiation fog, forms at night, when moist\nair near the ground loses warmth through radiation on a clear night. This\ntype of fog often occurs in valleys, such as California's San Joaquin Valley.\nAnother common type, advection fog, results from the movement of warm,\nwet air over cold ground. The air loses temperature to the ground and\ncondensation sets in. This type of fog often occurs along the California coast\nand the shores of the Great Lakes. Advection fog also forms when air\nassociated with a warm ocean current blows across the surface of a cold\ncurrent. The thick fogs of the Grand Banks off Newfoundland, Canada, are\nlargely of this origin, because here the Labrador Current comes in contact\nwith the warm Gulf Stream.\nTwo other types of fog are somewhat more unusual. Frontal fog occurs\nwhen two fronts of different temperatures meet, and rain from the warm\nfront falls into the colder one, saturating the air. Steam fog appears when\ncold air picks up moisture by moving over warmer water."
  }
 }

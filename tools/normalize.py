@@ -61,6 +61,8 @@ for q in qs:
  assert len(q['options'])==4 and all(q['options']),q
 passages['5-14']=passages['5-14'].replace('paintings ne Dying','paintings The Dying')
 assert len(qs)==len(byid)==570
+from reading import reconcile
+reconcile(passages,byid)
 # Explanations are editorial additions. Only mark the checked grammar section.
 for prefix,source,size in [('TwoS','grammar-id',40),('AL','listening-id',50)]:
  entries=Path(f'tools/{source}.txt').read_text(encoding='utf8').splitlines()
