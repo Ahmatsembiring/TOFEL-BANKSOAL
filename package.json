@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --test tests/unit.mjs",
+    "test": "node --test tests/unit.mjs tests/database.mjs",
     "start": "node server.mjs",
     "dev": "npm run build && node --watch server.mjs",
     "build": "tsc --noEmit && vite build",
