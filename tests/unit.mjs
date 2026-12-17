@@ -1,0 +1,43 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {secs,sets,ready,eligible,pack,stats,mistakes,grouped,segments,nextSection,timeLeft} from '../src/model.ts'
+const {questions:qs,passages,files}=JSON.parse(readFileSync('data/seed.json','utf8'))
+const map=new Map(qs.map(q=>[q.id,q]))
+test('8 sources, 570 unique IDs and 840 references',()=>{
+ assert.equal(files.length,8);assert.equal(qs.length,570);assert.equal(map.size,570)
+ assert.equal(qs.flatMap(q=>q.sources).length,840)
+ for(const q of qs){
+ assert.ok(q.options.length===4&&q.options.every(o=>o.trim()),q.id)
+ assert.match(q.key,/^[ABCD]$/)
+ for(const [i,p] of q.sources)assert.ok(p>0&&p<=[13,31,23,25,24,24,12,6][i],q.id)
+ if(q.sec==='S')assert.ok(q.n>15?segments(q).length===9:q.stem.includes('____'),q.id)
+ }
+})
+test('all five packages preserve 50/40/50 and lock incomplete exams',()=>{
+ for(const i of sets.keys()){
+ const a=pack(qs,i);assert.equal(a.length,140)
+ for(const [j,s] of secs.entries())assert.deepEqual(a.filter(q=>q.sec===s).map(q=>q.n),Array.from({length:[50,40,50][j]},(_,k)=>k+1))
+ assert.equal(eligible(a,passages),false)
+ assert.equal(nextSection({ids:a.map(q=>q.id),index:49},map),50)
+ assert.equal(nextSection({ids:a.map(q=>q.id),index:89},map),90)
+ }
+})
+test('Two Reading matches key columns on page 24',()=>assert.deepEqual(pack(qs,3).slice(-50).map(q=>q.key).join('').match(/.{10}/g),['DBBCADCABA','BDCCABDBCB','BDACDBDACB','DDBCABDBAC','DCBDBAACBD']))
+test('50 scripts, 200 missing recordings and 20 passages',()=>{
+ const a=qs.filter(q=>q.sec==='L'&&ready(q));assert.equal(a.length,50)
+ for(const q of a)assert.ok(q.script.includes('Narrator:'),q.id)
+ assert.equal(qs.filter(q=>!ready(q)).length,200)
+ assert.equal(Object.keys(passages).length,20)
+ const random=grouped(qs.filter(q=>q.sec==='R'),200);assert.equal(random.length,200)
+ for(const [j,q] of random.entries()){
+ assert.ok(passages[q.group]?.length>300)
+ if(j&&random[j-1].group===q.group)assert.equal(random[j-1].n,q.n-1)
+ }
+})
+test('raw results distinguish skipped items and review cadence',()=>{
+ const items=['A','D',''].map((answer,i)=>({id:i,answer,key:'A',seconds:12}))
+ assert.deepEqual(stats(items),{total:3,blank:1,correct:1,wrong:1,acc:33,seconds:36})
+ const errors=mistakes([{items,end:10},{items:[{...items[1],answer:'A'}],end:20}])
+ assert.equal(errors.get(1).level,1);assert.equal(errors.get(2).due,86400010);assert.equal(timeLeft(Date.now()-1),0)
+})

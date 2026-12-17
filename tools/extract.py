@@ -6,9 +6,9 @@ keys={
  3:['DBCADCDCCA ADBCBADCAC ABDDADCBDC BDAABCCDCD BDDBACCCDB','BDABA DAB B CDBCCAD CDADDACD BBBCCCDB CBACACBA','CDCBDACDBA BADBCBBDAC ACDBCBDACA BBDDAABDCD BCDDAAACCC'],
  4:['CBBDCCDDCA BCACBBDCDA CBDDABDCAB BCACCABDCA CDDCABBDCD','ACBCADBC BAABDCDA BC BCCADA DDADACDB ACCADAAD','ADBCDABBAD CBCADACDDD ACDABCDBBA DCDDBADACD CDBCDBAADC'],
  5:['ABACDCBDCB CADABDDCCC DCBABDABCA ACDCBBDACA BDDABCDDAB','DBBAD DDB CAABCBCC BDBC BBAA BACDADDA DDCCDCBB','DBBCAD CAB A BDCCABDBCB BDACDBDACB DDBCABDBAC DCBDBAACBD'],
- 6:['DDAACDACBA ACDCCBACBB DDBDACCDDB DCDDDABAAD ADACCB C DAA','','AAB'.replace('B','D')+'BCDDCCB DBBACBAACA BDDCACBDCD CAACABDABC AACCADBADD']}
+ 6:['DDAACDACBA ACDCCBACBB DDBDACCDDB DCDDDABAAD ADACCB C DAA','','AADBCDDCCB DBBACBAACA BDDCACBDCD CAACABDABC AACCADBADD']}
 # Compare against the printed key columns.
-keys[5][2]='DBBCADCABA BDCCABDBCB BDACDBBDCA DDDDDABDCA DC BDBAACBD'
+
 qs=[];passages={};debug={}
 def tidy(s):
  return re.sub(' +',' ',s.replace('vvas','was').replace('vvith','with').replace('ﬂ','fl').replace('ﬁ','fi').replace('’',"'").replace('“','"').replace('”','"')).strip()
@@ -83,8 +83,8 @@ def exam(i):
    for z in blocks(rr,53):
     if s=='S' and (re.match(r'^[(\{][AB]',line(z[0][1]))):continue
     if s=='S' and len(z)<5:
-     if i==3 and p==9 and n in (9,11):z=z+[(z[-1][0]+47,[[0,0,0,0,v]]) for v in ['a','b','c','d']]
-     elif i==4 and n==2:z=z+[(z[-1][0]+47,[[0,0,0,0,v]]) for v in ['a','b','c','d']]
+     if i==3 and p==9 and n in (9,11):z=z+[(z[-1][0]+47,[[0,0,0,0,v]]) for v in (['No','When','That','What'] if n==9 else ['is','higher','increase','should increase'])]
+     elif i==4 and n==2:z=z+[(z[-1][0]+47,[[0,0,0,0,v]]) for v in ['is cold weather','does cold weather come','cold weather comes','comes cold weather']]
     if len(z)<3:continue
     q=parse(i,p,s,n,z)
     n+=1
