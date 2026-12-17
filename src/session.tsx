@@ -99,7 +99,7 @@ export function Exam() {
           {!complete && (
             <div className="hint">
               Simulasi penuh terkunci sampai seluruh soal, kunci, dan tiga jenis materi Listening divalidasi.
-              Uji bagian di bawah memakai kunci sementara.
+              Periksa status setiap bagian sebelum menggunakan nilai latihan.
             </div>
           )}
         </div>
@@ -118,9 +118,13 @@ export function Exam() {
                 <p>
                   {ok !== a.length
                     ? a.length - ok + " soal perlu audio atau transkrip."
-                    : s === "L"
-                      ? "Paket A berisi dialog pendek saja."
-                      : "Boleh kembali ke soal dalam bagian yang sama."}
+                    : a.every((q) => q.verified)
+                      ? "Semua kunci dan pilihan di bagian ini sudah diperiksa."
+                      : s === "L"
+                        ? set === 0
+                          ? "Paket A berisi dialog pendek saja. Tiga kunci perlu dikonfirmasi."
+                          : "Audio siap diputar."
+                        : "Boleh kembali ke soal dalam bagian yang sama."}
                 </p>
                 <button
                   type="button"
@@ -487,7 +491,7 @@ export function Session() {
             </div>
             {!exam && (
               <small>
-                {q.topic} · {q.verified ? "Divalidasi" : "Perlu ditinjau"}
+                {q.topic} · {q.verified ? "Divalidasi" : q.disputed ? "Kunci meragukan" : "Perlu ditinjau"}
               </small>
             )}
             {s === "L" && (

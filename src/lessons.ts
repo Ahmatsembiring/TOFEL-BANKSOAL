@@ -151,41 +151,9 @@ export const lessons: Record<string, string[]> = {
   ],
 };
 export const notes: Record<string, string[]> = {
-  AL1: [
-    "“By noon” berarti paling lambat tengah hari. “Graded” memparafrasakan “corrected”. A menggeser waktu ke sore, B membahas jadwal ujian, dan C membahas pengumpulan.",
-    "Ujian akan selesai dinilai paling lambat tengah hari.",
-  ],
-  AL2: [
-    "“Last month” sepadan dengan “one month ago”. A membahas pengajuan, B masa berlaku, dan C kedatangan orang.",
-    "Pria itu yakin visanya tiba bulan lalu.",
-  ],
-  AL3: [
-    "“Outlined the course requirements” menjelaskan tugas yang harus dipenuhi mahasiswa. B dan D menafsirkan outline secara harfiah, sedangkan C mengganti subjek.",
-    "Dosen menjabarkan persyaratan mata kuliah.",
-  ],
-  AL4: [
-    "Periksa kembali sorotan pada PDF. “He’s looked better” biasanya menyiratkan bahwa kondisinya sekarang kurang baik. Kunci yang ditandai di PDF patut diragukan.",
-    "Ia pernah tampak lebih sehat.",
-  ],
-  TwoS1: [
-    "“Provoked” adalah predikat utama dan “strong opposition” objeknya. Subjek harus berupa frasa nomina. “The passage of the Stamp Act” memenuhi pola ini. A dan B menambahkan “was” sehingga ada dua predikat tanpa penghubung. C diawali preposisi sehingga tidak dapat berfungsi sebagai subjek.",
-    "Pengesahan Stamp Act pada tahun 1765 memicu penentangan kuat di kalangan kolonis Amerika.",
-  ],
-  TwoS2: [
-    "Juneau adalah subjek, replaced adalah predikat, dan Sitka adalah objek. “As the capital of” menjelaskan peran yang digantikan. A dan C menyisipkan was tanpa penghubung. D tidak menyatakan hubungan Alaska dengan ibu kotanya.",
-    "Pada 1905, Juneau menggantikan Sitka sebagai ibu kota Alaska.",
-  ],
-  TwoS3: [
-    "“Were first viewed” adalah predikat pasif jamak. B menyediakan subjek jamak. A sudah mempunyai predikat, sedangkan inti subjek C dan D adalah Jupiter yang tunggal.",
-    "Empat bulan Jupiter pertama kali diamati melalui teleskop oleh Galileo.",
-  ],
   OneS1: [
     "Inti subjek “sport” tunggal. “By the Federal Aviation Administration” menandai pelaku. Gunakan is + regulated. A menambah objek it, sedangkan C dan D membuat klausa relatif tanpa predikat utama.",
     "Olahraga layang gantung diatur oleh FAA.",
-  ],
-  TwoS16: [
-    "“A milky” membutuhkan nomina sebagai inti frasa. Substantial adalah adjektiva. Ganti dengan substance. Made from menyatakan bahan, milky sudah menerangkan bahan, dan trees of menyatakan kelompok pohon.",
-    "Karet lateks dibuat dari zat mirip susu pada tanaman dan pohon keluarga sapodila.",
   ],
   TwoR1: [
     "Kalimat pertama menyatakan adanya dua bidang keberhasilan. Paragraf awal membahas seni, paragraf kedua telegraf. A dan C hanya mencakup satu bidang, sedangkan B menggabungkannya dengan hubungan yang tidak dinyatakan.",

@@ -26,12 +26,14 @@ export function Dashboard() {
     time = stats(items).seconds;
   const exams = history.filter((r) => r.exam && r.items.length === 140);
   const weak = breakdown(items).find((x) => x.acc < 85);
-  const training = questions.filter((q) => ready(q) && q.topic === weak?.topic);
+  const training = questions.filter(
+    (q) => ready(q) && (!q.disputed || q.verified) && q.topic === weak?.topic,
+  );
   const startQuick = () =>
     run
       ? go("sesi")
       : start(
-          (training.length ? training : section("L")).slice(0, 5),
+          (training.length ? training : section("L").filter((q) => !q.disputed || q.verified)).slice(0, 5),
           weak ? "Latihan adaptif" : "Latihan awal",
         );
   const metrics = [

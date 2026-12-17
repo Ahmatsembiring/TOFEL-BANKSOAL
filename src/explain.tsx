@@ -19,7 +19,14 @@ export function Explanation({ q, answer }: { q: Question; answer: string }) {
   return (
     <div className="explanation stack">
       <b style={{ color: ok ? "var(--green)" : "var(--red)" }}>
-        {ok ? "Benar" : answer ? "Belum tepat" : "Tidak dijawab"} · Kunci {q.key}. {q.options[k]}
+        {q.disputed && !q.verified
+          ? "Kunci meragukan"
+          : ok
+            ? "Benar"
+            : answer
+              ? "Belum tepat"
+              : "Tidak dijawab"}{" "}
+        · Kunci {q.key}. {q.options[k]}
       </b>
       {!q.verified && <small>Kunci mengikuti sumber dan masih perlu diperiksa.</small>}
       {q.script && <div className="english pre">{q.script}</div>}

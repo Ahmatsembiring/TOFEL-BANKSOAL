@@ -61,4 +61,13 @@ for q in qs:
  assert len(q['options'])==4 and all(q['options']),q
 passages['5-14']=passages['5-14'].replace('paintings ne Dying','paintings The Dying')
 assert len(qs)==len(byid)==570
+# Explanations are editorial additions. Only mark the checked grammar section.
+for prefix,source,size in [('TwoS','grammar-id',40),('AL','listening-id',50)]:
+ entries=Path(f'tools/{source}.txt').read_text(encoding='utf8').splitlines()
+ assert len(entries)==size
+ for j,row in enumerate(entries,1):
+  translation,note=row.split('|')
+  item=byid[prefix+str(j)]
+  item.update(translation=translation,note=note,verified=prefix=='TwoS')
+  if prefix=='AL' and j in [4,23,25]:item['disputed']=True
 Path('data/seed.json').write_text(json.dumps(dict(files=files,topics=topics,questions=qs,passages=passages),ensure_ascii=False,indent=1),encoding='utf8')

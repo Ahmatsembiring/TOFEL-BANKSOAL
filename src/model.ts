@@ -22,6 +22,7 @@ export type Question = {
   level: string;
   sources: [number, number][];
   verified: boolean;
+  disputed?: boolean;
   fix?: string;
   translation?: string;
   note?: string;

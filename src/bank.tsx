@@ -219,7 +219,13 @@ export function Bank({ query }: { query: string }) {
       (!l || q.level === l) &&
       (!topic || q.topic === topic) &&
       (!status ||
-        (status === "Divalidasi" ? q.verified : status === "Perlu audio" ? !ready(q) : !q.verified)) &&
+        (status === "Divalidasi"
+          ? q.verified
+          : status === "Kunci meragukan"
+            ? q.disputed && !q.verified
+            : status === "Perlu audio"
+              ? !ready(q)
+              : !q.verified)) &&
       (!progress ||
         (progress === "Tersimpan"
           ? marks.includes(q.id)
@@ -315,7 +321,7 @@ export function Bank({ query }: { query: string }) {
               [...new Set(questions.filter((q) => !s || names[q.sec] === s).map((q) => q.topic))].sort(),
             )}
             {select(3, "Kesulitan", levels)}
-            {select(4, "Validasi", ["Divalidasi", "Perlu ditinjau", "Perlu audio"])}
+            {select(4, "Validasi", ["Divalidasi", "Perlu ditinjau", "Perlu audio", "Kunci meragukan"])}
             {select(5, "Aktivitas", ["Belum dijawab", "Pernah salah", "Tersimpan"])}
           </div>
         </div>
@@ -341,7 +347,13 @@ export function Bank({ query }: { query: string }) {
                   <Badge s={q.sec} />
                   <small>
                     #{q.n} · {q.topic} ·{" "}
-                    {!ready(q) ? "Perlu audio" : q.verified ? "Divalidasi" : "Perlu ditinjau"}
+                    {!ready(q)
+                      ? "Perlu audio"
+                      : q.verified
+                        ? "Divalidasi"
+                        : q.disputed
+                          ? "Kunci meragukan"
+                          : "Perlu ditinjau"}
                   </small>
                 </div>
                 <button type="button" className="preview" onClick={() => inspect(q)}>
