@@ -167,6 +167,24 @@ try {
   await p.locator("input[type=file]").setInputFiles(path);
   await stable();
   assert.equal((await data()).questions.length, 570);
+  await go("simulasi");
+  await click("Uji Listening");
+  await el('dialog button:has-text("Tes audio")').click();
+  await el("dialog input[type=checkbox]").check({ timeout: 18000 });
+  await click("Mulai ujian");
+  await wait(".audio");
+  await p.waitForFunction(() => document.querySelector("progress")?.value > 0, null, { timeout: 16000 });
+  assert.equal(await p.locator('button[title="Putar ulang"], .pre, .explanation').count(), 0);
+  await stable();
+  assert.deepEqual((await data()).run.played, ["AL1"]);
+  await p.reload();
+  await wait(".audio");
+  await p.waitForTimeout(450);
+  assert.equal(await p.locator("progress").evaluate((el) => el.value), 0);
+  await click("Akhiri bagian");
+  await click("Konfirmasi");
+  await wait("main details");
+  console.log("Listening exam, audio check and replay lock OK");
   assert.deepEqual(errors, []);
   console.log("question editing and restore OK");
 } catch (e) {

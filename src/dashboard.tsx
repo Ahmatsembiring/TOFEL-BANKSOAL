@@ -292,7 +292,7 @@ function Summary() {
           questions.reduce((n, q) => n + q.sources.filter(([i]) => i > 0 && i < 6).length, 0),
         ],
         ["Soal unik", questions.length],
-        ["Skor mentah terbaik", exams.length ? Math.max(...exams) + "/140" : "—"],
+        ["Terbaik · 140 soal", exams.length ? Math.max(...exams) + "/140" : "—"],
         ["Target TOEFL", prefs.target + "+"],
       ].map(([k, v]) => (
         <div key={k} className="card stack">
@@ -452,7 +452,7 @@ export function ResultView({ id }: { id: string }) {
       <div className="card">
         <Page
           title={r.title}
-          sub={"Skor mentah " + a.correct + " dari " + a.total + " · " + clock(a.seconds) + " menit:detik"}
+          sub={"Skor mentah " + a.correct + " dari " + a.total + " · " + clock(a.seconds) + " (mnt/dtk)"}
           action={
             <a className="btn primary" href="#ulasan">
               Tinjau kesalahan

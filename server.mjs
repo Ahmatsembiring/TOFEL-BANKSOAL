@@ -81,8 +81,54 @@ function validate(p) {
     )
   )
     return false;
-  if (p.run && (!Array.isArray(p.run.ids) || !p.run.ids[p.run.index] || !p.run.answers || !p.run.spent))
+  if (
+    "prefs" in p &&
+    (!p.prefs ||
+      typeof p.prefs.name !== "string" ||
+      !Number.isFinite(p.prefs.daily) ||
+      !Number.isFinite(p.prefs.target))
+  )
     return false;
+  if (
+    "plan" in p &&
+    (!Array.isArray(p.plan) ||
+      p.plan.some(
+        (t) => typeof t?.text !== "string" || typeof t.date !== "string" || typeof t.done !== "boolean",
+      ))
+  )
+    return false;
+  if (
+    p.words?.some(
+      (w) => typeof w?.word !== "string" || typeof w.meaning !== "string" || !Number.isFinite(w.stage),
+    )
+  )
+    return false;
+  if (
+    "highlights" in p &&
+    (!p.highlights ||
+      Object.values(p.highlights).some((a) => !Array.isArray(a) || !a.every((v) => typeof v === "string")))
+  )
+    return false;
+  if (p.run) {
+    const r = p.run;
+    if (
+      !Array.isArray(r.ids) ||
+      !r.ids[r.index] ||
+      !r.answers ||
+      !r.spent ||
+      !Array.isArray(r.played) ||
+      !Array.isArray(r.flags) ||
+      !Number.isFinite(r.deadline)
+    )
+      return false;
+    const exists = db.prepare("select 1 from questions where id=?");
+    if (
+      r.ids.some(
+        (id) => typeof id !== "string" || (!exists.get(id) && !p.questions?.some((q) => q.id === id)),
+      )
+    )
+      return false;
+  }
   return true;
 }
 function save(p) {
@@ -189,6 +235,8 @@ createServer(async (req, res) => {
       }
       const body = JSON.parse(Buffer.concat(chunks).toString());
       if (path === "/api/speech") return send(await speech(body), 200, "audio/wav");
+      if (path === "/api/validate")
+        return validate(body.patch) ? send({ ok: true }) : send({ error: "Isi berkas tidak sesuai" }, 400);
       if (path !== "/api/save" || !validate(body.patch)) return send({ error: "Format tidak valid" }, 400);
       if (body.rev !== revision()) return send({ error: "Data berubah di tab lain. Muat ulang." }, 409);
       return send({ rev: save(body.patch) });
@@ -208,4 +256,9 @@ createServer(async (req, res) => {
     console.error(e.message);
     send({ error: "Gagal memproses data lokal." }, 400);
   }
-}).listen(port, "127.0.0.1", () => console.log("TOEFL 600+  http://127.0.0.1:" + port));
+}).listen(port, "127.0.0.1", () => {
+  const url = "http://127.0.0.1:" + port;
+  console.log("TOEFL 600+  " + url);
+  if (process.argv.includes("--open") && process.platform === "win32")
+    spawn("explorer.exe", [url], { windowsHide: true });
+});

@@ -5,11 +5,12 @@
   "scripts": {
     "test": "node --test tests/unit.mjs",
     "start": "node server.mjs",
-    "dev": "vite --host 127.0.0.1",
+    "dev": "npm run build && node --watch server.mjs",
     "build": "tsc --noEmit && vite build",
     "check": "tsc --noEmit",
     "lint": "biome lint src server.mjs",
-    "e2e": "node tests/browser.mjs"
+    "e2e": "node tests/browser.mjs",
+    "preview": "node tests/preview.mjs"
   },
   "keywords": [],
   "author": "",

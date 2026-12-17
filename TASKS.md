@@ -9,5 +9,5 @@
 - [x] Simulasi dan hasil
 - [x] Pembahasan, ulasan dan kosakata
 - [x] Analitik dan jadwal
-- [ ] QA desktop dan seluler
+- [x] QA desktop dan seluler
 - [ ] Panduan dan laporan

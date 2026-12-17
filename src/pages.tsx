@@ -643,11 +643,18 @@ export function SettingsPage() {
       )
         return;
       const { prefs, plan, history, run, words, marks, learned, highlights } = v;
-      await save({
+      const patch = {
         questions: [...m.values()],
         passages: { ...d.passages, ...v.passages },
         ...(fullBackup ? { prefs, plan, history, run, words, marks, learned, highlights } : {}),
+      };
+      const validation = await fetch("/api/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ patch }),
       });
+      if (!validation.ok) throw Error();
+      await save(patch);
       toast("Impor diproses");
     } catch {
       toast("Format tidak valid. Gunakan berkas JSON hasil ekspor aplikasi.");

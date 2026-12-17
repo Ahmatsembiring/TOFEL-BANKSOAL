@@ -219,7 +219,7 @@ export function Player({
     });
   }
   const autoplay = useEffectEvent(() => {
-    if ((exam || p.auto) && !used) play();
+    if ((exam || p.auto) && !used && !locked.current) play();
   });
   useEffect(() => {
     const t = setTimeout(autoplay, 250);
