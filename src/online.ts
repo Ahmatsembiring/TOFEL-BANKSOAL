@@ -6,6 +6,15 @@ const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 export const client = online && url && key?.startsWith("sb_publishable_") ? createClient(url, key) : null;
+// Telemetri tidak boleh menghalangi login, pemutaran audio, atau penyimpanan progres.
+export function reportActivity(event_kind: "opened" | "load_error" | "save_error" | "audio_error") {
+  if (!client) return;
+  void client.rpc("toefl_report", { event_kind }).then(
+    () => {},
+    () => {},
+  );
+}
+
 export type Access = "admin" | "approved" | "pending" | "rejected" | "revoked";
 export type Member = {
   id: string;
@@ -39,8 +48,11 @@ export async function loadOnline(id: string, name: string, role: Access) {
     client!.from("toefl_material").select("body,rev").eq("id", 1).single(),
     client!.from("toefl_progress").select("body,rev").eq("user_id", id).maybeSingle(),
   ]);
-  if (material.error || progress.error || !material.data?.body.questions?.length)
+  if (material.error || progress.error || !material.data?.body.questions?.length) {
+    reportActivity("load_error");
     throw Error("Data belajar belum bisa dibuka. Periksa koneksi atau hubungi admin.");
+  }
+  reportActivity("opened");
   userId = id;
   admin = role === "admin";
   materialRevision = material.data.rev;

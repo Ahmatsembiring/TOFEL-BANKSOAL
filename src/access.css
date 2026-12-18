@@ -28,6 +28,13 @@
   display: flex;
   margin: 20px auto 0;
 }
+.activityNotice {
+  display: block;
+  line-height: 1.5;
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 16px;
+}
 .entryBrand {
   display: flex;
   gap: 6px;

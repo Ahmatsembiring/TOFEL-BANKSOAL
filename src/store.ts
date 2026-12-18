@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { type State, type Question, type Sec, prefs, duration, ready } from "./model";
-import { loadOnline, online, saveOnline, type Access } from "./online";
+import { loadOnline, online, reportActivity, saveOnline, type Access } from "./online";
 let state: State;
 let message = "";
 const listeners = new Set<() => void>();
@@ -91,6 +91,7 @@ export function save(patch: Partial<State>) {
       rev = (await r.json()).rev;
     })
     .catch((e) => {
+      if (online) reportActivity("save_error");
       failed = true;
       alert("Perubahan belum tersimpan. " + e.message + " Ekspor cadangan sebelum memuat ulang.");
     })

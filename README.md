@@ -57,6 +57,16 @@ Jalankan `npm.cmd run check:supabase` untuk memeriksa URL, kunci publik, dan sta
 4. Di Vercel, impor repositori privat dan tambahkan dua variabel `VITE_` di atas. `vercel.json` menjalankan `npm run build:online` dan memublikasikan `dist-online`. Gunakan URL produksi sebagai **Site URL** dan izinkan URL tersebut dengan akhiran `/` di **Authentication → URL Configuration**. Lihat [panduan redirect](https://supabase.com/docs/guides/auth/redirect-urls).
 5. Sebelum menerima pendaftar di luar tim, siapkan [layanan SMTP untuk email konfirmasi](https://supabase.com/docs/guides/auth/auth-smtp). Uji dengan email lain dari awal hingga persetujuan. Pastikan repositori dan akses ke materi sesuai izin pemilik materi.
 
+### Dashboard admin dan log aktivitas
+
+Untuk instalasi baru, jalankan langkah ini setelah `work/setup.sql`. Untuk proyek yang sudah online, cukup jalankan isi [supabase/admin.sql](supabase/admin.sql) di SQL Editor sebagai pemilik database. Tunggu hasil **Dashboard admin siap** sebelum menerbitkan kode aplikasi. Skrip bisa dijalankan ulang. Skrip tidak mengganti admin, soal atau progres.
+
+- Menu **Dashboard admin** muncul khusus untuk pemilik. Angka pelajar tidak termasuk akun admin. Pelajar aktif dihitung sekali per hari WIB saat masuk, membuka ruang belajar, atau memulai maupun menyelesaikan sesi. Klik batang grafik untuk melihat semua peristiwa di tanggal itu.
+- Menu **Log aktivitas** memuat 20 baris per halaman. Filter email mencakup pelaku dan akun yang terdampak. Tanggal awal dan akhir dihitung penuh dalam WIB. Klik **Perbarui** untuk mengambil data terbaru.
+- Log mencatat perubahan keputusan, perubahan bank soal dan awal atau akhir sesi lewat pemicu database. Hanya keputusan terakhir dari tiap akun yang tersedia sebelum pemasangan log. Pendaftaran diambil dari akun yang ada. Masuk dan keluar mengikuti [data audit Auth di Postgres](https://supabase.com/docs/guides/auth/audit-logs). Tanpa data audit tersebut, hanya waktu masuk terakhir dari profil yang tersedia. Riwayat yang lebih lama bisa berubah saat Supabase menghapus data audit.
+- Aktivitas membuka halaman dan kendala dilaporkan oleh browser jika koneksi memungkinkan. Jenis perangkat adalah perkiraan. Laporan membuka halaman dibatasi satu kali per jenis perangkat, akun dan hari WIB. Kendala memuat, menyimpan dan memutar audio dibatasi satu kali per kategori, perangkat dan jam. Gunakan sebagai petunjuk saat membantu pengguna.
+- Log aplikasi menyimpan referensi akun dan kategori kejadian tanpa isi soal, jawaban, kata sandi, token, alamat IP atau teks error mentah. Email dibaca dari akun saat laporan dibuka. Log aplikasi tersimpan di skema privat sampai dibersihkan oleh pemilik database.
+
 ### Mengelola akses
 
 Masuk sebagai admin dan buka **Persetujuan akun**. Setujui atau tolak permintaan, atau cabut akses dari daftar **Disetujui**. Pendaftar tanpa keputusan berstatus menunggu. Hanya admin yang boleh melihat daftar akun dan mengubah soal. Tabel menggunakan Row Level Security. Setiap akun yang disetujui hanya dapat mengakses progresnya sendiri. Jangan menambahkan skema `toefl_private` ke daftar skema yang diekspos Data API.

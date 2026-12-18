@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   ShieldCheck,
+  PanelsTopLeft,
+  ScrollText,
   GraduationCap,
   LibraryBig,
   ClipboardList,
@@ -28,6 +30,12 @@ import { Bank, Review, SettingsPage, Planner, Words, Learn } from "./pages";
 import { Exam, Session } from "./session";
 import { admin } from "./online";
 import { Applicants } from "./access";
+import { AdminPage } from "./admin";
+const adminNav = [
+  ["admin-dashboard", "Dashboard admin", PanelsTopLeft],
+  ["admin", "Persetujuan akun", ShieldCheck],
+  ["aktivitas", "Log aktivitas", ScrollText],
+] as const;
 const nav = [
   ["dashboard", "Dashboard", LayoutDashboard],
   ["belajar", "Belajar TOEFL", GraduationCap],
@@ -80,6 +88,7 @@ export default function App() {
   let streak = 0;
   const offset = days.has(dateKey()) ? 0 : 1;
   while (days.has(dateKey(day(-offset - streak)))) streak++;
+  const panel = admin && adminNav.find(([k]) => k === path);
   const active = nav.find(([k]) => k === path);
   const today = plan.filter((t) => t.date === dateKey() && !t.done);
   const toast = notice && (
@@ -112,6 +121,22 @@ export default function App() {
           </span>
         </a>
         <nav>
+          {admin &&
+            adminNav.map(([k, label, Icon], i) => (
+              <div key={k}>
+                {i === 0 && <small>ADMIN</small>}
+                <a
+                  href={"#" + k}
+                  title={label}
+                  className={path === k ? "active" : ""}
+                  aria-current={path === k ? "page" : undefined}
+                  onClick={() => setMobile(false)}
+                >
+                  <Icon />
+                  <span>{label}</span>
+                </a>
+              </div>
+            ))}
           {nav.map(([k, label, Icon], i) => (
             <div key={k} className={i === 11 ? "settingsLink" : ""}>
               {[0, 2, 7].includes(i) && <small>{i === 0 ? "UTAMA" : i === 2 ? "LATIHAN" : "PERSONAL"}</small>}
@@ -127,14 +152,6 @@ export default function App() {
               </a>
             </div>
           ))}
-          {admin && (
-            <div>
-              <a href="#admin" title="Persetujuan akun" className={path === "admin" ? "active" : ""}>
-                <ShieldCheck />
-                <span>Persetujuan akun</span>
-              </a>
-            </div>
-          )}
         </nav>
         <button type="button" className="profile" onClick={() => go("pengaturan")}>
           <i>{p.name.slice(0, 1).toUpperCase()}</i>
@@ -159,16 +176,29 @@ export default function App() {
             <Menu />
           </button>
           <span className="divider" />
-          <b>{path === "admin" && admin ? "Persetujuan akun" : active?.[1] || "Hasil belajar"}</b>
-          <button type="button" className="search" onClick={() => setDialog("Cari")}>
-            <Search size={17} />
-            <span>Cari soal atau materi</span>
-            <kbd>Ctrl K</kbd>
-          </button>
-          <button type="button" title="Hari belajar beruntun" className="flame" onClick={() => go("progres")}>
-            <Flame fill="#ff9332" color="#ff7e22" />
-            {streak} hari
-          </button>
+          <b>{panel ? "Administrasi" : active?.[1] || "Hasil belajar"}</b>
+          {panel ? (
+            <a href="#dashboard" className="link adminReturn">
+              <GraduationCap /> Ruang belajar
+            </a>
+          ) : (
+            <>
+              <button type="button" className="search" onClick={() => setDialog("Cari")}>
+                <Search size={17} />
+                <span>Cari soal atau materi</span>
+                <kbd>Ctrl K</kbd>
+              </button>
+              <button
+                type="button"
+                title="Hari belajar beruntun"
+                className="flame"
+                onClick={() => go("progres")}
+              >
+                <Flame fill="#ff9332" color="#ff7e22" />
+                {streak} hari
+              </button>
+            </>
+          )}
           <button
             type="button"
             aria-label="Ganti tema"
@@ -177,13 +207,17 @@ export default function App() {
           >
             {p.dark ? <Sun /> : <Moon />}
           </button>
-          <button type="button" className="bell" title="Notifikasi" onClick={() => setDialog("Notifikasi")}>
-            <Bell />
-            {(today.length > 0 || run) && <i />}
-          </button>
+          {!panel && (
+            <button type="button" className="bell" title="Notifikasi" onClick={() => setDialog("Notifikasi")}>
+              <Bell />
+              {(today.length > 0 || run) && <i />}
+            </button>
+          )}
         </header>
         <main key={route}>
-          {admin && path === "admin" ? (
+          {panel && path !== "admin" ? (
+            <AdminPage overview={path === "admin-dashboard"} selectedDay={arg} />
+          ) : admin && path === "admin" ? (
             <Applicants />
           ) : path === "belajar" ? (
             <Learn />

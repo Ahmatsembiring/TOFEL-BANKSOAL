@@ -47,6 +47,34 @@ async function pageFor(owner) {
         expires_in: 3600,
       });
     if (pathname === "/auth/v1/logout") return json({});
+    if (pathname.endsWith("/rpc/toefl_admin")) {
+      assert.ok(owner);
+      const { overview, category, search_email, page_no } = req.postDataJSON();
+      const day = "2026-12-18";
+      const items = Array.from({ length: 24 }, (_, j) => ({
+        ref: "log-" + j,
+        happened: day + "T08:" + (59 - j) + ":00.000Z",
+        kind: ["approved", "practice_end", "opened", "login", "signup", "material"][j % 6],
+        actor: j % 6 ? "student@example.test" : "admin@example.test",
+        target: j % 6 ? null : "student@example.test",
+        device: j % 6 === 3 ? null : j % 2 ? "Desktop" : "HP",
+        section: j % 6 === 1 ? "L" : null,
+      })).filter(
+        (r) =>
+          (!category || r.kind === category) &&
+          (!search_email || r.actor.includes(search_email) || r.target?.includes(search_email)),
+      );
+      return json({
+        total: 32,
+        approved: 24,
+        pending: 5,
+        questions: 570,
+        week: [5, 8, 4, 9, 11, 7, 12].map((count, i) => ({ count, day: "2026-12-" + (12 + i) })),
+        rows: items.slice(20 * page_no, 20 * page_no + (overview ? 5 : 20)),
+        totalEvents: items.length,
+      });
+    }
+    if (pathname.endsWith("/rpc/toefl_report")) return json(null);
     if (pathname.endsWith("/rpc/toefl_access")) return json(owner ? "admin" : applicant.status);
     if (pathname.endsWith("/rpc/toefl_members")) {
       assert.ok(owner);
@@ -92,6 +120,40 @@ try {
   await student.screenshot({ path: "work/pending.png" });
   assert.equal(reads, 0);
   const admin = await pageFor(true);
+  await admin.getByTitle("Dashboard admin").click();
+  await admin.getByText("Tinjau 5 pendaftar").waitFor();
+  await admin.screenshot({ path: "work/admin-desktop.png", animations: "disabled", fullPage: true });
+  await admin.locator(".weekChart a").last().click();
+  await admin.getByText("24 aktivitas").waitFor();
+  assert.equal(await admin.getByLabel("Dari", { exact: true }).inputValue(), "2026-12-18");
+  assert.equal(await admin.getByLabel("Sampai", { exact: true }).inputValue(), "2026-12-18");
+  await admin.getByText("Reset", { exact: true }).click();
+  await admin.waitForURL("**/#aktivitas");
+  await admin.getByText("24 aktivitas").waitFor();
+  await admin.getByText("Berikutnya").click();
+  await admin.getByText("Halaman 2 dari 2").waitFor();
+  await admin.locator(".adminRows li").nth(3).waitFor();
+  assert.equal(await admin.locator(".adminRows li").count(), 4);
+  await admin.getByLabel("Jenis aktivitas").selectOption("approved");
+  await admin.getByLabel("Cari email").fill("student");
+  await admin.getByText("Terapkan").click();
+  await admin.getByText("4 aktivitas", { exact: true }).waitFor();
+  await admin.screenshot({ path: "work/admin-log.png", animations: "disabled", fullPage: true });
+  await admin.setViewportSize({ width: 390, height: 844 });
+  await admin.screenshot({ path: "work/admin-mobile.png", animations: "disabled", fullPage: true });
+  assert.ok(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await admin.locator('main a[href="#admin-dashboard"]').click();
+  await admin.getByText("Tinjau 5 pendaftar").waitFor();
+  await admin.screenshot({ path: "work/admin-small.png", animations: "disabled", fullPage: true });
+  assert.ok(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await admin.setViewportSize({ width: 1280, height: 840 });
+  await admin.getByTitle("Ganti tema").click();
+  await admin.getByText("Lihat semua").click();
+  await admin.getByText("24 aktivitas").waitFor();
+  await admin.getByLabel("Cari email").fill("nobody");
+  await admin.getByText("Terapkan").click();
+  await admin.getByText("Tidak ada aktivitas yang sesuai.").waitFor();
+  await admin.getByTitle("Ganti tema").click();
   await admin.getByTitle("Persetujuan akun").click();
   const click = (name) => admin.getByRole("button", { name, exact: true }).click();
   await admin.getByText(applicant.email).waitFor();
@@ -106,6 +168,11 @@ try {
   await student.getByText("Cek status").click();
   await student.locator(".hero").waitFor();
   assert.equal(await student.getByTitle("Persetujuan akun").count(), 0);
+  assert.equal(await student.getByTitle("Log aktivitas").count(), 0);
+  await student.evaluate(() => {
+    location.hash = "aktivitas";
+  });
+  await student.locator(".hero").waitFor();
   await student.getByTitle("Ganti tema").click();
   await student.waitForTimeout(180);
   assert.equal(saved.user_id, applicant.id);
@@ -117,7 +184,9 @@ try {
   await student.getByText("Keluar").click();
   await status("Masuk ke ruang belajar");
   assert.deepEqual(errors, []);
-  console.log("Online UI OK: signup, pending, rejection, approval, progress, revocation, logout.");
+  console.log(
+    "Online UI OK: admin dashboard, logs, filters, pagination, mobile, signup, pending, rejection, approval, progress, revocation, logout.",
+  );
 } finally {
   await browser.close();
 }

@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Play, Pause, RotateCcw, Volume2, Settings2 } from "lucide-react";
 import { current, setPrefs, toast, useData } from "./store";
 import type { Question } from "./model";
-import {online} from "./online";
+import { online, reportActivity } from "./online";
 type Role = "Woman" | "Man" | "Narrator";
 let audio: HTMLAudioElement | undefined;
 let token = 0;
@@ -110,6 +110,7 @@ export async function speak(
   } catch {
     if (id === token) {
       toast("Audio tidak dapat diputar. Periksa pengaturan suara perangkat.");
+      reportActivity("audio_error");
       opts.fail?.();
     }
   }

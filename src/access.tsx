@@ -105,6 +105,12 @@ function Login() {
       >
         {signup ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
       </button>
+      {!sent && (
+        <small className="activityNotice">
+          Admin dapat melihat waktu akses, jenis perangkat, aktivitas latihan, dan kendala teknis. Jawabanmu
+          tidak masuk ke log aktivitas.
+        </small>
+      )}
     </Entry>
   );
 }
