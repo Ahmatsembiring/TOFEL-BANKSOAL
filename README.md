@@ -43,6 +43,12 @@ Periksa teks, opsi, kunci dan sumber terlebih dahulu. Isi pembahasan, terjemahan
 
 **Pengaturan → Unduh cadangan** menghasilkan JSON berisi progres, soal, bacaan, jadwal, audio impor, dan pengaturan. Untuk memulihkan, pilih berkas ini di Pengaturan dan baca konfirmasi. Progres diganti, soal dengan ID sama diperbarui, dan ID lokal lain dipertahankan. Berkas ekspor dari Bank Soal hanya menggabungkan soal dan bacaan. Server membatasi ukuran JSON per permintaan hingga 128 MB. Jika memasukkan banyak audio, simpan pula salinan folder data saat server berhenti. Cache WAV dapat dibuat ulang. Simpan cadangan di lokasi privat.
 
+## Persiapan koneksi Supabase
+
+Mode lokal tetap menggunakan SQLite. Untuk memeriksa koneksi sebelum migrasi, salin `.env.example` menjadi `.env.local` jika berkas itu belum ada. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` dari menu **Connect** di proyek Supabase. Gunakan kunci berawalan `sb_publishable_`. Variabel `VITE_` dapat dibaca di browser, jadi jangan masukkan password, `sb_secret_`, atau `service_role`.
+
+Jalankan `npm.cmd run check:supabase` untuk memeriksa URL, kunci publik, dan status pendaftaran akun melalui Supabase Auth. Pemeriksaan ini tidak mengunggah soal atau progres dan tidak menguji izin tabel.
+
 ## Arsitektur
 
 - React, TypeScript, Vite, Lucide dan font lokal. Kode tampilan berada di `src/`. Logika latihan dan penilaian ada di `model.ts`, penyimpanan di `store.ts`, pemutar di `audio.tsx`, dan alur ujian di `session.tsx`.
