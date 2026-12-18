@@ -21,6 +21,8 @@ import { AudioSettings, speak, stop } from "./audio";
 import { Page, Bar, Task, Badge, Empty, Modal, SectionArt, dateLabel } from "./ui";
 import { rule, lessons, deck } from "./lessons";
 import { Explanation } from "./explain";
+import { online, mayEdit } from "./online";
+import { Logout } from "./access";
 export { Bank } from "./bank";
 export function Learn({ sec }: { sec?: Sec }) {
   const { topics, learned, history } = useData();
@@ -648,12 +650,14 @@ export function SettingsPage() {
         passages: { ...d.passages, ...v.passages },
         ...(fullBackup ? { prefs, plan, history, run, words, marks, learned, highlights } : {}),
       };
-      const validation = await fetch("/api/validate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ patch }),
-      });
-      if (!validation.ok) throw Error();
+      if (!online) {
+        const validation = await fetch("/api/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ patch }),
+        });
+        if (!validation.ok) throw Error();
+      } else if (patch.prefs) patch.prefs.engine = "Browser";
       await save(patch);
       toast("Impor diproses");
     } catch {
@@ -662,7 +666,11 @@ export function SettingsPage() {
   }
   return (
     <>
-      <Page title="Pengaturan" sub="Preferensi pribadi dan data di perangkat ini." />
+      <Page
+        title="Pengaturan"
+        sub={online ? "Preferensi dan progres akun kamu." : "Preferensi pribadi dan data di perangkat ini."}
+        action={online && <Logout />}
+      />
       <div className="stack">
         <div className="card stack">
           <div className="two">
@@ -717,17 +725,19 @@ export function SettingsPage() {
             <Download />
             Unduh cadangan
           </button>
-          <label>
-            Impor soal atau pulihkan cadangan
-            <input
-              type="file"
-              accept=".json"
-              onChange={(e) => {
-                if (e.target.files?.[0]) restore(e.target.files[0]);
-                e.target.value = "";
-              }}
-            />
-          </label>
+          {mayEdit() && (
+            <label>
+              Impor soal atau pulihkan cadangan
+              <input
+                type="file"
+                accept=".json"
+                onChange={(e) => {
+                  if (e.target.files?.[0]) restore(e.target.files[0]);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          )}
         </div>
       </div>
     </>

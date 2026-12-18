@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Play, Pause, RotateCcw, Volume2, Settings2 } from "lucide-react";
 import { current, setPrefs, toast, useData } from "./store";
 import type { Question } from "./model";
+import {online} from "./online";
 type Role = "Woman" | "Man" | "Narrator";
 let audio: HTMLAudioElement | undefined;
 let token = 0;
@@ -62,7 +63,7 @@ export async function speak(
       const p = current().prefs;
       opts.step?.(opts.src ? "Audio" : voice, (100 * i) / lines.length);
       let src = opts.src;
-      if (!src && p.engine === "Windows") {
+      if (!online && !src && p.engine === "Windows") {
         try {
           const res = await fetch("/api/speech", {
             method: "POST",
@@ -108,7 +109,7 @@ export async function speak(
     if (id === token) opts.finish?.();
   } catch {
     if (id === token) {
-      toast("Audio tidak dapat diputar. Coba suara Windows atau ubah pengaturan suara.");
+      toast("Audio tidak dapat diputar. Periksa pengaturan suara perangkat.");
       opts.fail?.();
     }
   }
@@ -134,7 +135,7 @@ export function AudioSettings() {
         <label>
           Mesin suara
           <select value={p.engine} onChange={(e) => setPrefs({ engine: e.target.value })}>
-            <option>Windows</option>
+            {!online && <option>Windows</option>}
             <option>Browser</option>
           </select>
         </label>

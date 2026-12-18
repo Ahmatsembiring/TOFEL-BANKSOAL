@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { type State, type Question, type Sec, prefs, duration, ready } from "./model";
+import { loadOnline, online, saveOnline, type Access } from "./online";
 let state: State;
 let message = "";
 const listeners = new Set<() => void>();
@@ -28,10 +29,14 @@ export function toast(t: string) {
     emit();
   }, 3200);
 }
-export async function init() {
+async function localData() {
   const r = await fetch("/api/data");
   if (!r.ok) throw Error();
-  const data = await r.json();
+  return r.json();
+}
+export async function init(account?: { id: string; name: string; role: Access }) {
+  const data = account ? await loadOnline(account.id, account.name, account.role) : await localData();
+  failed = false;
   state = {
     marks: [],
     history: [],
@@ -57,11 +62,13 @@ window.addEventListener("beforeunload", (e) => {
   }
 });
 export const current = () => state;
+export const flush = () => queue;
 export function save(patch: Partial<State>) {
   if (failed) return;
   state = { ...state, ...patch };
+  const snapshot = state;
   const body = { ...patch };
-  if (patch.questions) {
+  if (!online && patch.questions) {
     const m = new Map(currentBefore.map((q) => [q.id, q]));
     body.questions = patch.questions.filter((q) => m.get(q.id) !== q);
     currentBefore = patch.questions;
@@ -71,6 +78,10 @@ export function save(patch: Partial<State>) {
   queue = queue
     .then(async () => {
       if (failed) return;
+      if (online) {
+        rev = await saveOnline(snapshot, body, rev);
+        return;
+      }
       const r = await fetch("/api/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

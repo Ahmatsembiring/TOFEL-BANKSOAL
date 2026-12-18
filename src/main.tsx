@@ -1,270 +1,30 @@
 import { createRoot } from "react-dom/client";
-import { useEffect, useState } from "react";
-import {
-  LayoutDashboard,
-  GraduationCap,
-  LibraryBig,
-  ClipboardList,
-  History,
-  Layers3,
-  ChartNoAxesCombined,
-  CalendarDays,
-  Settings,
-  PanelLeft,
-  Search,
-  Sun,
-  Moon,
-  Flame,
-  Bell,
-  ChevronRight,
-  Menu,
-} from "lucide-react";
+import { lazy, Suspense } from "react";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
-import { go, init, setPrefs, useData, useNotice } from "./store";
-import { names, secs, dateKey, day } from "./model";
-import { icons, Modal } from "./ui";
-import { Dashboard, Analytics, ResultView } from "./dashboard";
-import { Bank, Review, SettingsPage, Planner, Words, Learn } from "./pages";
-import { Exam, Session } from "./session";
-const nav = [
-  ["dashboard", "Dashboard", LayoutDashboard],
-  ["belajar", "Belajar TOEFL", GraduationCap],
-  ["L", "Listening", icons.L],
-  ["S", "Structure", icons.S],
-  ["R", "Reading", icons.R],
-  ["bank", "Bank Soal", LibraryBig],
-  ["simulasi", "Simulasi TOEFL", ClipboardList],
-  ["ulasan", "Tinjau Kesalahan", History],
-  ["kosakata", "Kosakata", Layers3],
-  ["progres", "Progres & Analitik", ChartNoAxesCombined],
-  ["jadwal", "Jadwal Belajar", CalendarDays],
-  ["pengaturan", "Pengaturan", Settings],
-] as const;
-function App() {
-  const { prefs: p, history, plan, run, questions } = useData();
-  const notice = useNotice();
-  const [route, setRoute] = useState(location.hash.slice(1) || "dashboard");
-  const [mobile, setMobile] = useState(false),
-    [dialog, setDialog] = useState(""),
-    [search, setSearch] = useState("");
-  const [path, arg = ""] = route.split("/");
-  useEffect(() => {
-    const navigate = () => {
-      setRoute(location.hash.slice(1) || "dashboard");
-      setMobile(false);
-      setDialog("");
-      window.scrollTo(0, 0);
-    };
-    const keys = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobile(false);
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        if (path !== "sesi") setDialog("Cari");
-      }
-    };
-    window.addEventListener("hashchange", navigate);
-    window.addEventListener("keydown", keys);
-    return () => {
-      window.removeEventListener("hashchange", navigate);
-      window.removeEventListener("keydown", keys);
-    };
-  }, [path]);
-  useEffect(() => {
-    document.documentElement.dataset.theme = p.dark ? "dark" : "light";
-  }, [p.dark]);
-  const days = new Set(
-    history.filter((r) => r.items.some((i) => i.answer)).map((r) => dateKey(new Date(r.end))),
-  );
-  let streak = 0;
-  const offset = days.has(dateKey()) ? 0 : 1;
-  while (days.has(dateKey(day(-offset - streak)))) streak++;
-  const active = nav.find(([k]) => k === path);
-  const today = plan.filter((t) => t.date === dateKey() && !t.done);
-  const toast = notice && (
-    <div role="status" className="toast">
-      {notice}
-    </div>
-  );
-  if (path === "sesi" && run)
-    return (
-      <>
-        <Session key={run.id} />
-        {toast}
-      </>
-    );
-  return (
-    <div className={"shell " + (p.small ? "mini " : "") + (mobile ? "open" : "")}>
-      {mobile && (
-        <button
-          type="button"
-          className="overlay"
-          aria-label="Tutup sidebar"
-          onClick={() => setMobile(false)}
-        />
-      )}
-      <aside>
-        <a href="#dashboard" className="logo">
-          <img src="/logo.svg" width="37" alt="" />
-          <span>
-            TOEFL <b>600+</b>
-          </span>
-        </a>
-        <nav>
-          {nav.map(([k, label, Icon], i) => (
-            <div key={k} className={i === 11 ? "settingsLink" : ""}>
-              {[0, 2, 7].includes(i) && <small>{i === 0 ? "UTAMA" : i === 2 ? "LATIHAN" : "PERSONAL"}</small>}
-              <a
-                className={path === k ? "active" : ""}
-                aria-current={path === k ? "page" : undefined}
-                title={label}
-                href={"#" + k}
-                onClick={() => setMobile(false)}
-              >
-                <Icon />
-                <span>{label}</span>
-              </a>
-            </div>
-          ))}
-        </nav>
-        <button type="button" className="profile" onClick={() => go("pengaturan")}>
-          <i>{p.name.slice(0, 1).toUpperCase()}</i>
-          <span>
-            <b>{p.name}</b>
-            <small>Pelajar mandiri</small>
-          </span>
-          <ChevronRight size={16} />
-        </button>
-      </aside>
-      <div className="body">
-        <header>
-          <button
-            type="button"
-            title="Ciutkan sidebar"
-            className="desktop"
-            onClick={() => setPrefs({ small: !p.small })}
-          >
-            <PanelLeft />
-          </button>
-          <button type="button" className="mobile" aria-label="Menu" onClick={() => setMobile(true)}>
-            <Menu />
-          </button>
-          <span className="divider" />
-          <b>{active?.[1] || "Hasil belajar"}</b>
-          <button type="button" className="search" onClick={() => setDialog("Cari")}>
-            <Search size={17} />
-            <span>Cari soal atau materi</span>
-            <kbd>Ctrl K</kbd>
-          </button>
-          <button type="button" title="Hari belajar beruntun" className="flame" onClick={() => go("progres")}>
-            <Flame fill="#ff9332" color="#ff7e22" />
-            {streak} hari
-          </button>
-          <button
-            type="button"
-            aria-label="Ganti tema"
-            title="Ganti tema"
-            onClick={() => setPrefs({ dark: !p.dark })}
-          >
-            {p.dark ? <Sun /> : <Moon />}
-          </button>
-          <button type="button" className="bell" title="Notifikasi" onClick={() => setDialog("Notifikasi")}>
-            <Bell />
-            {(today.length > 0 || run) && <i />}
-          </button>
-        </header>
-        <main key={route}>
-          {path === "belajar" ? (
-            <Learn />
-          ) : path === "bank" ? (
-            <Bank query={arg} />
-          ) : path === "simulasi" ? (
-            <Exam />
-          ) : path === "ulasan" ? (
-            <Review />
-          ) : path === "kosakata" ? (
-            <Words />
-          ) : path === "jadwal" ? (
-            <Planner />
-          ) : path === "pengaturan" ? (
-            <SettingsPage />
-          ) : path === "progres" ? (
-            <Analytics />
-          ) : path === "hasil" ? (
-            <ResultView id={arg} />
-          ) : (
-            secs.map((s) => (s === path ? <Learn key={s} sec={s} /> : null)).find(Boolean) || <Dashboard />
-          )}
-        </main>
-      </div>
-      {dialog && (
-        <Modal title={dialog} close={() => setDialog("")}>
-          {dialog === "Cari" ? (
-            <>
-              <input
-                aria-label="Cari"
-                placeholder="Nama materi, topik, atau isi soal…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              {nav
-                .filter((a) => a[1].toLowerCase().includes(search.toLowerCase()))
-                .map(([k, l, I]) => (
-                  <a className="list" key={k} href={"#" + k} onClick={() => setDialog("")}>
-                    <I />
-                    {l}
-                  </a>
-                ))}
-              {search &&
-                questions
-                  .filter((q) =>
-                    [q.id, q.stem, q.topic, ...q.options]
-                      .join(" ")
-                      .toLowerCase()
-                      .includes(search.toLowerCase()),
-                  )
-                  .slice(0, 6)
-                  .map((q) => (
-                    <a className="list" key={q.id} href={"#bank/" + q.id} onClick={() => setDialog("")}>
-                      {names[q.sec]} · {q.topic} #{q.n} {q.stem.slice(0, 44)}
-                    </a>
-                  ))}
-              <a href={"#bank/" + encodeURIComponent(search)} className="link">
-                Telusuri bank soal <ChevronRight />
-              </a>
-            </>
-          ) : (
-            <>
-              {run && (
-                <a className="list" href="#sesi">
-                  Lanjutkan {run.title}
-                </a>
-              )}
-              {today.map((t) => (
-                <a key={t.text} href="#jadwal" className="list">
-                  {t.text}
-                </a>
-              ))}
-              {!run && !today.length && <p>Belum ada pengingat hari ini.</p>}
-            </>
-          )}
-        </Modal>
-      )}
-      {toast}
-    </div>
-  );
-}
+import { Gate } from "./access";
+import { online } from "./online";
+import { init } from "./store";
+
+const App = lazy(() => import("./app"));
+const app = (
+  <Suspense fallback={<p role="status">Membuka ruang belajar...</p>}>
+    <App />
+  </Suspense>
+);
 const root = createRoot(document.getElementById("root")!);
-init()
-  .then(() => root.render(<App />))
-  .catch(() =>
-    root.render(
-      <div className="card">
-        Database lokal belum terhubung. Jalankan Mulai.cmd lalu{" "}
-        <button type="button" onClick={() => location.reload()}>
-          coba lagi
-        </button>
-      </div>,
-    ),
-  );
+if (online) root.render(<Gate>{app}</Gate>);
+else
+  init()
+    .then(() => root.render(app))
+    .catch(() =>
+      root.render(
+        <div className="card">
+          Database lokal belum terhubung. Jalankan Mulai.cmd lalu{" "}
+          <button type="button" onClick={() => location.reload()}>
+            coba lagi
+          </button>
+        </div>,
+      ),
+    );

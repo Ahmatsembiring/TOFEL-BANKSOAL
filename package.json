@@ -3,12 +3,14 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --test tests/unit.mjs tests/database.mjs",
+    "test": "node --test tests/unit.mjs tests/database.mjs tests/access.mjs",
     "start": "node server.mjs",
     "dev": "npm run build && node --watch server.mjs",
     "build": "tsc --noEmit && vite build",
+    "prepare:supabase": "node --env-file-if-exists=.env.local tools/prepare-supabase.mjs",
+    "build:online": "tsc --noEmit && vite build --mode online --outDir dist-online",
+    "e2e:online": "node tests/online.mjs",
     "check": "tsc --noEmit",
-    "check:supabase": "node --env-file-if-exists=.env.local tools/check-supabase.mjs",
     "check:supabase": "node --env-file-if-exists=.env.local tools/check-supabase.mjs",
     "lint": "biome lint src server.mjs",
     "e2e": "node tests/browser.mjs",
@@ -22,6 +24,7 @@
     "@biomejs/biome": "^2.6.11",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -31,5 +34,8 @@
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
   }
 }

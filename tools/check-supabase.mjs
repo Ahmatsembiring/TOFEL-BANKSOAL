@@ -23,9 +23,12 @@ async function check() {
     throw Error("Format respons Supabase Auth tidak dikenali.");
   }
   console.log("Supabase Auth menerima Publishable key. Akses tabel belum diuji.");
-  if (!settings.disable_signup) {
-    console.warn("Pendaftaran umum masih aktif. Nonaktifkan sebelum membuka aplikasi pribadi secara online.");
+  if (settings.disable_signup) {
+    console.warn("Aktifkan pendaftaran umum agar pendaftar dapat meminta persetujuan admin.");
+  } else {
+    console.log("Pendaftaran umum aktif. Hak belajar ditentukan oleh persetujuan admin di database.");
   }
+  if (settings.mailer_autoconfirm) console.warn("Aktifkan Confirm email sebelum membuka pendaftaran umum.");
 }
 
 check().catch((error) => {

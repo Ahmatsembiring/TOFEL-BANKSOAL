@@ -2,7 +2,7 @@
 
 Master English. Reach Your Target.
 
-Ruang belajar lokal untuk satu orang di Windows 11. Semua soal tampil sebagai teks dan pilihan interaktif. PDF hanya dibuka dari tautan sumber. Aplikasi tidak memerlukan akun atau kunci API.
+Ruang belajar TOEFL dengan soal teks dan pilihan interaktif. Mode lokal di Windows 11 menggunakan SQLite tanpa login. Mode online menggunakan Supabase dengan persetujuan admin untuk setiap akun.
 
 ![Dashboard desktop](reports/desktop.png)
 
@@ -43,11 +43,29 @@ Periksa teks, opsi, kunci dan sumber terlebih dahulu. Isi pembahasan, terjemahan
 
 **Pengaturan → Unduh cadangan** menghasilkan JSON berisi progres, soal, bacaan, jadwal, audio impor, dan pengaturan. Untuk memulihkan, pilih berkas ini di Pengaturan dan baca konfirmasi. Progres diganti, soal dengan ID sama diperbarui, dan ID lokal lain dipertahankan. Berkas ekspor dari Bank Soal hanya menggabungkan soal dan bacaan. Server membatasi ukuran JSON per permintaan hingga 128 MB. Jika memasukkan banyak audio, simpan pula salinan folder data saat server berhenti. Cache WAV dapat dibuat ulang. Simpan cadangan di lokasi privat.
 
-## Persiapan koneksi Supabase
+## Mode online dengan persetujuan admin
 
 Mode lokal tetap menggunakan SQLite. Untuk memeriksa koneksi sebelum migrasi, salin `.env.example` menjadi `.env.local` jika berkas itu belum ada. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` dari menu **Connect** di proyek Supabase. Gunakan kunci berawalan `sb_publishable_`. Variabel `VITE_` dapat dibaca di browser, jadi jangan masukkan password, `sb_secret_`, atau `service_role`.
 
 Jalankan `npm.cmd run check:supabase` untuk memeriksa URL, kunci publik, dan status pendaftaran akun melalui Supabase Auth. Pemeriksaan ini tidak mengunggah soal atau progres dan tidak menguji izin tabel.
+
+### Menetapkan satu admin dan memindahkan data
+
+1. Di Supabase, aktifkan **Allow new users to sign up** dan **Confirm email**. Di **Authentication → Users**, buat akun sendiri menggunakan **Add user → Create new user**. Pilih **Auto Confirm User** hanya untuk email milik sendiri. Salin UID akun tersebut.
+2. Pasang dependensi lewat `npm.cmd ci` jika diperlukan. Jalankan `npm.cmd run prepare:supabase -- UID_ADMIN` dengan mengganti UID_ADMIN menggunakan UID tadi. Perintah ini membuat `work/setup.sql` dari templat `supabase/setup.sql` dan salinan data SQLite saat ini. Jika SQLite belum ada, data awal berasal dari `data/seed.json`. Tinjau berkas privat itu sebelum mengunggahnya. Jangan bagikan isinya atau memasukkannya ke Git.
+3. Buka **SQL Editor → New query** pada proyek Supabase yang sesuai. Jalankan seluruh isi **work/setup.sql** sebagai pemilik database. Skrip memeriksa UID serta konfirmasi email, membuat aturan akses dan menyimpan bank soal bersama. Data pribadi dari SQLite hanya dimasukkan untuk UID admin. Menjalankan ulang dengan UID yang sama mempertahankan bank soal dan progres yang sudah ada di server. SQLite tetap terpisah setelah migrasi.
+4. Di Vercel, impor repositori privat dan tambahkan dua variabel `VITE_` di atas. `vercel.json` menjalankan `npm run build:online` dan memublikasikan `dist-online`. Gunakan URL produksi sebagai **Site URL** dan izinkan URL tersebut dengan akhiran `/` di **Authentication → URL Configuration**. Lihat [panduan redirect](https://supabase.com/docs/guides/auth/redirect-urls).
+5. Sebelum menerima pendaftar di luar tim, siapkan [layanan SMTP untuk email konfirmasi](https://supabase.com/docs/guides/auth/auth-smtp). Uji dengan email lain dari awal hingga persetujuan. Pastikan repositori dan akses ke materi sesuai izin pemilik materi.
+
+### Mengelola akses
+
+Masuk sebagai admin dan buka **Persetujuan akun**. Setujui atau tolak permintaan, atau cabut akses dari daftar **Disetujui**. Pendaftar tanpa keputusan berstatus menunggu. Hanya admin yang boleh melihat daftar akun dan mengubah soal. Tabel menggunakan Row Level Security. Setiap akun yang disetujui hanya dapat mengakses progresnya sendiri. Jangan menambahkan skema `toefl_private` ke daftar skema yang diekspos Data API.
+
+Pencabutan berlaku pada permintaan data berikutnya. Halaman aktif memeriksa ulang status setiap menit dan saat tab kembali terlihat. Materi yang sudah diunduh tidak dapat ditarik kembali. Saat berganti perangkat, muat ulang halaman agar progres terbaru terbaca. Selesaikan penyimpanan sebelum membuka sesi di perangkat lain untuk menghindari konflik revisi.
+
+Mode online menggunakan suara browser untuk transkrip dan memutar audio yang sudah diimpor. Soal yang belum memiliki transkrip atau audio tetap belum dapat diputar. PDF dan cache suara Windows tetap di laptop.
+
+Untuk menguji build online, jalankan `npm.cmd run build:online` lalu `npm.cmd run e2e:online`. Tes browser memakai respons simulasi. `npm.cmd test` menjalankan uji kebijakan akses dengan PostgreSQL lokal melalui PGlite.
 
 ## Arsitektur
 

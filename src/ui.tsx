@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { type Question, type Sec, names, toggle } from "./model";
 import { useData, save, go } from "./store";
+import { online } from "./online";
 export const icons = { L: Headphones, S: SpellCheck, R: BookOpen };
 export function Badge({ s }: { s: Sec }) {
   const I = icons[s];
@@ -78,11 +79,17 @@ export function Source({ q }: { q: Question }) {
   const { files } = useData();
   return (
     <div className="row wrap">
-      {q.sources.map(([i, p]) => (
-        <a className="tiny" key={i} href={"/source/" + i + "#page=" + p} target="_blank" rel="noreferrer">
-          {files[i]} · hlm. {p}
-        </a>
-      ))}
+      {q.sources.map(([i, p]) =>
+        online ? (
+          <span className="tiny" key={i}>
+            {files[i]} &middot; hlm. {p}
+          </span>
+        ) : (
+          <a className="tiny" key={i} href={"/source/" + i + "#page=" + p} target="_blank" rel="noreferrer">
+            {files[i]} · hlm. {p}
+          </a>
+        ),
+      )}
     </div>
   );
 }

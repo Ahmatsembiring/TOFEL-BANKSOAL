@@ -5,6 +5,7 @@ import { current, download, save, start, toast, useData } from "./store";
 import { Page, Mark, Badge, Modal, Source, Empty } from "./ui";
 import { notes } from "./lessons";
 import { Explanation } from "./explain";
+import { mayEdit } from "./online";
 function readAudio(f: File, fn: (s: string) => void) {
   if (f.size > 15e6 || !["audio/mpeg", "audio/wav", "audio/x-wav"].includes(f.type))
     return toast("Pilih MP3 atau WAV hingga 15 MB.");
@@ -286,42 +287,44 @@ export function Bank({ query }: { query: string }) {
         title="Bank soal"
         sub={questions.length + " soal unik · Tingkat kesulitan merupakan perkiraan awal."}
         action={
-          <div className="row wrap">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => download({ questions: list, passages: current().passages }, "soal")}
-            >
-              <FileDown />
-              Ekspor
-            </button>
-            <a className="btn" href="#pengaturan">
-              Impor
-            </a>
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() =>
-                open({
-                  id: crypto.randomUUID(),
-                  n: questions.length + 1,
-                  options: ["", "", "", ""],
-                  level: "Dasar",
-                  stem: "",
-                  script: "",
-                  group: "",
-                  key: "A",
-                  topic: "",
-                  sec: "S",
-                  verified: false,
-                  sources: [],
-                })
-              }
-            >
-              <Plus />
-              Tambah
-            </button>
-          </div>
+          mayEdit() && (
+            <div className="row wrap">
+              <button
+                type="button"
+                className="btn"
+                onClick={() => download({ questions: list, passages: current().passages }, "soal")}
+              >
+                <FileDown />
+                Ekspor
+              </button>
+              <a className="btn" href="#pengaturan">
+                Impor
+              </a>
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() =>
+                  open({
+                    id: crypto.randomUUID(),
+                    n: questions.length + 1,
+                    options: ["", "", "", ""],
+                    level: "Dasar",
+                    stem: "",
+                    script: "",
+                    group: "",
+                    key: "A",
+                    topic: "",
+                    sec: "S",
+                    verified: false,
+                    sources: [],
+                  })
+                }
+              >
+                <Plus />
+                Tambah
+              </button>
+            </div>
+          )
         }
       />
       <div className="stack">
@@ -384,9 +387,11 @@ export function Bank({ query }: { query: string }) {
               </div>
               <div className="row">
                 <Mark q={q} />
-                <button type="button" title="Edit soal" onClick={() => open(q)}>
-                  <Pencil />
-                </button>
+                {mayEdit() && (
+                  <button type="button" title="Edit soal" onClick={() => open(q)}>
+                    <Pencil />
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn"

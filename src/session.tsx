@@ -37,6 +37,7 @@ import { AddWord } from "./pages";
 import { notes, deck } from "./lessons";
 import { Explanation } from "./explain";
 import "./study.css";
+import { online } from "./online";
 import original from "../data/directions.json";
 const directions = {
   L: "Listen to the recording and the question. Choose the best answer. The recording will not be repeated.",
@@ -174,14 +175,18 @@ export function Exam() {
                       .filter((d) => d.sec === s)
                       .map((d) => (
                         <div key={d.page}>
-                          <a
-                            className="link"
-                            href={"/source/5#page=" + d.page}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Halaman {d.page}
-                          </a>
+                          {online ? (
+                            <b>Halaman {d.page}</b>
+                          ) : (
+                            <a
+                              className="link"
+                              href={"/source/5#page=" + d.page}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Halaman {d.page}
+                            </a>
+                          )}
                           <p lang="en">{d.text}</p>
                         </div>
                       ))}
