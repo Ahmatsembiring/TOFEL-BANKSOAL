@@ -25,6 +25,7 @@ async function pageFor(owner) {
     if (d.type() !== "confirm") errors.push(d.message());
     d.accept();
   });
+  let unconfirmed = !owner;
   const user = owner
     ? { id: "6b80616d-6128-4dd6-bbb0-287620a73e1e", email: "admin@example.test" }
     : { id: applicant.id, email: applicant.email };
@@ -38,6 +39,24 @@ async function pageFor(owner) {
     }
     const json = (data) => route.fulfill({ json: data, headers: { "access-control-allow-origin": "*" } });
     if (pathname === "/auth/v1/signup") return json({ ...user, identities: [] });
+    if (pathname === "/auth/v1/resend") {
+      const { type, email } = req.postDataJSON();
+      assert.equal(type, "signup");
+      assert.equal(email, applicant.email);
+      return json({});
+    }
+    if (pathname === "/auth/v1/token" && unconfirmed) {
+      unconfirmed = false;
+      return route.fulfill({
+        status: 400,
+        headers: { "access-control-allow-origin": "*", "x-supabase-api-version": "2024-01-01" },
+        json: {
+          code: "email_not_confirmed",
+          error_code: "email_not_confirmed",
+          message: "Email not confirmed",
+        },
+      });
+    }
     if (pathname === "/auth/v1/token")
       return json({
         user,
@@ -105,7 +124,14 @@ async function pageFor(owner) {
     await fill();
     await press("Daftar");
     await p.getByText("Periksa email kamu").waitFor();
-    await press("Sudah punya akun? Masuk");
+    await press("Kembali ke halaman masuk");
+    await fill();
+    await press("Masuk");
+    await p.getByText("Periksa email kamu").waitFor();
+    await press("Kirim ulang email verifikasi");
+    await p.getByText(/Permintaan terkirim/).waitFor();
+    assert.ok(await p.getByRole("button", { name: /Kirim ulang dalam/ }).isDisabled());
+    await press("Kembali ke halaman masuk");
   }
   await fill();
   await press("Masuk");
@@ -163,8 +189,17 @@ try {
   await student.getByText("Cek status").click();
   await status("Pendaftaran ditolak");
   assert.equal(reads, 1);
+  applicant.verified = false;
+  await click("Perbarui");
+  await admin.getByText(/Email belum terverifikasi/).waitFor();
   await click("Setujui");
+  await admin.getByText(/Akses otomatis terbuka/).waitFor();
   await admin.getByText(/Disetujui . 1/).click();
+  await admin.getByText(/Akses terkunci sampai email terverifikasi/).waitFor();
+  assert.equal(reads, 1);
+  applicant.verified = true;
+  await click("Perbarui");
+  await admin.getByText(/Email terverifikasi/).waitFor();
   await student.getByText("Cek status").click();
   await student.locator(".hero").waitFor();
   assert.equal(await student.getByTitle("Persetujuan akun").count(), 0);

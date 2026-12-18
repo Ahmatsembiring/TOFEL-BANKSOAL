@@ -37,6 +37,10 @@ export async function access(): Promise<Access> {
 
 export async function members(member_id?: string, decision?: Member["status"]): Promise<Member[]> {
   const { data, error } = await client!.rpc("toefl_members", { member_id, decision });
+  if (error?.message === "Akun belum terverifikasi atau tidak ditemukan" && decision === "approved")
+    throw Error(
+      "Perbarui daftar. Jika email belum terverifikasi, jalankan supabase/approval.sql di Supabase agar bisa menyetujui lebih dulu.",
+    );
   if (error || !Array.isArray(data)) throw Error("Daftar pendaftar gagal diperbarui. Coba lagi.");
   return data;
 }

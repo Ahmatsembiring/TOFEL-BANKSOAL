@@ -60,9 +60,10 @@ begin
     if member_id = auth.uid() or decision is null or decision not in ('approved','rejected','revoked') then
       raise exception 'Keputusan tidak valid';
     end if;
+    -- Admin boleh memutuskan lebih awal. access_status() tetap mensyaratkan email terverifikasi.
     if not exists (select 1 from auth.users where id = member_id and deleted_at is null
-                   and (decision <> 'approved' or email_confirmed_at is not null)) then
-      raise exception 'Akun belum terverifikasi atau tidak ditemukan';
+                   and email is not null and (decision <> 'approved' or banned_until is null or banned_until < now())) then
+      raise exception 'Akun tidak tersedia untuk keputusan ini';
     end if;
     insert into toefl_private.decisions(user_id,status) values(member_id,decision)
     on conflict (user_id) do update set status = excluded.status, decided_at = now();

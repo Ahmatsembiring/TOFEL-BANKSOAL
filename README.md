@@ -69,6 +69,10 @@ Untuk instalasi baru, jalankan langkah ini setelah `work/setup.sql`. Untuk proye
 
 ### Mengelola akses
 
+Untuk memperbarui instalasi lama yang menonaktifkan tombol **Setujui** sebelum verifikasi, jalankan isi [supabase/approval.sql](supabase/approval.sql) di SQL Editor. Hasilnya **Persetujuan admin siap**. Skrip ini tidak menyetujui akun atau mengubah status verifikasi. Instalasi baru sudah menggunakan aturan ini melalui templat setup.
+
+Admin dapat menyetujui pendaftar sebelum atau sesudah verifikasi. Tab **Disetujui** menunjukkan keputusan admin. Akses belajar tetap memerlukan email yang terverifikasi. Setelah pemilik akun membuka tautan verifikasi, ia dapat masuk tanpa menunggu persetujuan kedua. Jika tautan hilang, coba masuk dengan email dan kata sandi yang benar lalu pilih **Kirim ulang email verifikasi**. Untuk alamat di luar tim, pastikan layanan pengiriman email telah dikonfigurasi.
+
 Masuk sebagai admin dan buka **Persetujuan akun**. Setujui atau tolak permintaan, atau cabut akses dari daftar **Disetujui**. Pendaftar tanpa keputusan berstatus menunggu. Hanya admin yang boleh melihat daftar akun dan mengubah soal. Tabel menggunakan Row Level Security. Setiap akun yang disetujui hanya dapat mengakses progresnya sendiri. Jangan menambahkan skema `toefl_private` ke daftar skema yang diekspos Data API.
 
 Pencabutan berlaku pada permintaan data berikutnya. Halaman aktif memeriksa ulang status setiap menit dan saat tab kembali terlihat. Materi yang sudah diunduh tidak dapat ditarik kembali. Saat berganti perangkat, muat ulang halaman agar progres terbaru terbaca. Selesaikan penyimpanan sebelum membuka sesi di perangkat lain untuk menghindari konflik revisi.

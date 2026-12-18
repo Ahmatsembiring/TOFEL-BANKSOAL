@@ -19,11 +19,61 @@ function Entry({ children }: { children: ReactNode }) {
   );
 }
 
+function Resend({ email }: { email: string }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (seconds <= 0) return;
+    const timer = setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [seconds]);
+  async function send() {
+    if (busy || seconds > 0) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const { error } = await client!.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: location.origin + "/" },
+      });
+      if (error?.status === 429) {
+        setMessage("Permintaan dibatasi. Tunggu sebentar sebelum mencoba lagi.");
+        setSeconds(60);
+      } else if (error) {
+        setMessage("Email belum bisa dikirim. Hubungi admin untuk memeriksa layanan email.");
+      } else {
+        setSeconds(60);
+        setMessage("Permintaan terkirim. Jika akun masih menunggu verifikasi, periksa email kamu.");
+      }
+    } catch {
+      setMessage("Koneksi bermasalah. Coba lagi nanti.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="stack">
+      <b>{email}</b>
+      <button type="button" className="btn" onClick={send} disabled={busy || seconds > 0}>
+        {busy
+          ? "Memproses…"
+          : seconds
+            ? "Kirim ulang dalam " + seconds + " detik"
+            : "Kirim ulang email verifikasi"}
+      </button>
+      {message && <small role="status">{message}</small>}
+    </div>
+  );
+}
+
 function Login() {
   const [signup, setSignup] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [verifyEmail, setVerifyEmail] = useState("");
+  const sent = !!verifyEmail;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
@@ -38,17 +88,17 @@ function Login() {
             options: { emailRedirectTo: location.origin + "/" },
           })
         : await client!.auth.signInWithPassword(credentials);
-      if (error) {
+      if (error?.code === "email_not_confirmed" || (!error && !data.session)) {
+        setVerifyEmail(credentials.email);
+      } else if (error) {
         setMessage(
           error.status === 429
             ? "Terlalu banyak percobaan. Coba lagi nanti."
-            : error.code === "email_not_confirmed"
-              ? "Verifikasi email kamu sebelum masuk."
-              : signup
-                ? "Pendaftaran gagal. Periksa email dan kata sandi, lalu coba lagi."
-                : "Belum bisa masuk. Periksa email dan kata sandi.",
+            : signup
+              ? "Pendaftaran gagal. Periksa email dan kata sandi, lalu coba lagi."
+              : "Belum bisa masuk. Periksa email dan kata sandi.",
         );
-      } else if (!data.session) setSent(true);
+      }
     } catch {
       setMessage("Tidak dapat terhubung. Periksa internet kamu.");
     } finally {
@@ -60,11 +110,12 @@ function Login() {
       <h1>{sent ? "Periksa email kamu" : signup ? "Daftar untuk belajar" : "Masuk ke ruang belajar"}</h1>
       <p>
         {sent
-          ? "Buka tautan verifikasi jika kamu menerima email pendaftaran. Setelah itu, masuk untuk melihat status persetujuan admin."
+          ? "Buka tautan verifikasi di kotak masuk atau folder spam. Jika admin sudah menyetujui akunmu, kamu bisa langsung berlatih setelah verifikasi."
           : signup
-            ? "Setelah verifikasi email, tunggu persetujuan admin untuk mulai berlatih."
+            ? "Latihan terbuka setelah email terverifikasi dan admin menyetujui akunmu."
             : "Lanjutkan latihan dan pantau progres TOEFL kamu."}
       </p>
+      {sent && <Resend email={verifyEmail} />}
       {!sent && (
         <form className="stack" onSubmit={submit}>
           <label>
@@ -98,12 +149,12 @@ function Login() {
         className="link"
         disabled={busy}
         onClick={() => {
-          setSignup(!signup);
-          setSent(false);
+          setSignup(!sent && !signup);
+          setVerifyEmail("");
           setMessage("");
         }}
       >
-        {signup ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
+        {sent ? "Kembali ke halaman masuk" : signup ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
       </button>
       {!sent && (
         <small className="activityNotice">
@@ -253,19 +304,34 @@ export function Applicants() {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [notice, setNotice] = useState("");
   const refresh = useCallback(async (person?: Member, decision?: Member["status"]) => {
     if (
       person &&
       decision &&
       !confirm(
-        `${decision === "approved" ? "Setujui akses" : decision === "revoked" ? "Cabut akses" : "Tolak pendaftaran"} ${person.email}?`,
+        decision === "approved" && !person.verified
+          ? `Setujui ${person.email} sekarang? Akses belajar tetap terkunci sampai pemilik akun memverifikasi email.`
+          : `${decision === "approved" ? "Setujui akses" : decision === "revoked" ? "Cabut akses" : "Tolak pendaftaran"} ${person.email}?`,
       )
     )
       return;
     setBusy(true);
     setError("");
     try {
-      setList(await members(person?.id, decision));
+      setNotice("");
+      const updated = await members(person?.id, decision);
+      setList(updated);
+      if (decision && person) {
+        const account = updated.find((m) => m.id === person.id);
+        const waiting = decision === "approved" && account && !account.verified;
+        setNotice(
+          person.email +
+            " · " +
+            labels[decision] +
+            (waiting ? ". Akses otomatis terbuka setelah verifikasi email." : ""),
+        );
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -282,7 +348,7 @@ export function Applicants() {
     <>
       <Page
         title="Persetujuan akun"
-        sub="Hanya akun yang kamu setujui yang bisa membuka latihan."
+        sub="Kamu bisa menyetujui lebih dulu. Akses belajar terbuka setelah email juga terverifikasi."
         action={
           <button type="button" disabled={busy} className="btn" onClick={() => refresh()}>
             <RefreshCw /> Perbarui
@@ -297,7 +363,10 @@ export function Applicants() {
               type="button"
               className={filter === k ? "btn primary" : "btn"}
               aria-pressed={filter === k}
-              onClick={() => setFilter(k)}
+              onClick={() => {
+                setFilter(k);
+                setNotice("");
+              }}
             >
               {labels[k]} · {list.filter((m) => m.status === k).length}
             </button>
@@ -315,6 +384,11 @@ export function Applicants() {
             {error}
           </p>
         )}
+        {notice && (
+          <p className="approvalNotice" role="status">
+            {notice}
+          </p>
+        )}
         {busy && <p role="status">Memperbarui daftar…</p>}
         {!busy && !error && !rows.length && <p>Tidak ada akun di daftar ini.</p>}
         {rows.map((m) => (
@@ -323,7 +397,11 @@ export function Applicants() {
               <b>{m.email}</b>
               <small>
                 {new Date(m.created).toLocaleDateString("id-ID")} ·{" "}
-                {m.verified ? "Email terverifikasi" : "Email belum terverifikasi"}
+                {m.verified
+                  ? "Email terverifikasi"
+                  : m.status === "approved"
+                    ? "Akses terkunci sampai email terverifikasi"
+                    : "Email belum terverifikasi"}
               </small>
             </div>
             <div className="row wrap">
@@ -341,7 +419,7 @@ export function Applicants() {
                 <button
                   type="button"
                   className="btn primary"
-                  disabled={busy || !m.verified}
+                  disabled={busy}
                   onClick={() => refresh(m, "approved")}
                 >
                   <Check />
