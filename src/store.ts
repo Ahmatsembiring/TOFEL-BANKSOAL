@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { type State, type Question, type Sec, prefs, duration, ready } from "./model";
+import { type State, type Question, type Sec, prefs, duration, diagnosticMinutes, ready } from "./model";
 import { loadOnline, online, reportActivity, saveOnline, type Access } from "./online";
 let state: State;
 let message = "";
@@ -107,7 +107,7 @@ export function setPrefs(p: Partial<State["prefs"]>) {
 export function go(path: string) {
   location.hash = path;
 }
-export function start(qs: Question[], title: string, exam = false) {
+export function start(qs: Question[], title: string, exam = false, diagnostic = false) {
   if (!qs.length || qs.some((q) => !ready(q)))
     return toast("Belum ada soal yang dapat diputar. Lengkapi audio atau transkrip.");
   if (state.run && !confirm("Ganti sesi yang belum selesai? Jawaban sesi tersebut akan dihapus.")) return;
@@ -122,7 +122,8 @@ export function start(qs: Question[], title: string, exam = false) {
       played: [],
       flags: [],
       exam,
-      deadline: exam ? Date.now() + duration[qs[0].sec] * 60000 : 0,
+      diagnostic,
+      deadline: exam ? Date.now() + (diagnostic ? diagnosticMinutes : duration)[qs[0].sec] * 60000 : 0,
       started: Date.now(),
     },
   });

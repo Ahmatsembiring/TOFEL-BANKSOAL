@@ -6,6 +6,8 @@ import {
   sets,
   ready,
   eligible,
+  diagnosticQuestions,
+  completePractice,
   pack,
   stats,
   mistakes,
@@ -15,6 +17,36 @@ import {
   timeLeft,
 } from "../src/model.ts";
 const { questions: qs, passages, files } = JSON.parse(readFileSync("data/seed.json", "utf8"));
+import { supplement } from "../tools/supplement.mjs";
+test("Practice scripts, grouped audio and the placement assessment", () => {
+  const enriched = qs.map(supplement);
+  const diagnostic = diagnosticQuestions(enriched, passages);
+  assert.equal(diagnostic.length, 9);
+  assert.ok(diagnostic.every((q) => q.reasons.length === 4 && q.reasons.every(Boolean)));
+  assert.equal(enriched.filter((q) => q.sec === "L" && ready(q)).length, 250);
+  assert.equal(enriched.filter((q) => q.adapted).length, 200);
+  const sample = qs.find((q) => q.id === "BL1");
+  assert.equal(supplement({ ...sample, script: "My recording" }).script, "My recording");
+  assert.equal(supplement({ ...sample, audio: "private" }).script, "");
+  for (const i of sets.keys()) {
+    const packQs = pack(enriched, i);
+    for (const q of packQs) {
+      assert.equal(q.reasons?.length, 4, q.id);
+      assert.ok(
+        q.reasons.every((r) => r.trim().length > 0),
+        q.id,
+      );
+      if (q.evidence) assert.ok(passages[q.group].includes(q.evidence), q.id);
+    }
+    assert.equal(completePractice(packQs, passages), i !== 0);
+    assert.equal(eligible(packQs, passages), false);
+    for (const q of packQs.filter((q) => q.adapted)) {
+      assert.ok(q.script.includes("Narrator: ") && !q.script.includes("undefined"), q.id);
+      if (q.n > 30)
+        assert.equal(packQs.filter((x) => x.context === q.context && x.group === q.group).length, 4, q.id);
+    }
+  }
+});
 const map = new Map(qs.map((q) => [q.id, q]));
 test("8 sources, 570 unique IDs and 840 references", () => {
   assert.equal(files.length, 8);
@@ -51,7 +83,7 @@ test("Two Reading matches key columns on page 24", () =>
       .match(/.{10}/g),
     ["DBBCADCABA", "BDCCABDBCB", "BDACDBDACB", "DDBCABDBAC", "DCBDBAACBD"],
   ));
-test("50 scripts, 200 missing recordings and 20 passages", () => {
+test("Original PDF data before enrichment: 50 scripts, 200 missing recordings and 20 passages", () => {
   const a = qs.filter((q) => q.sec === "L" && ready(q));
   assert.equal(a.length, 50);
   for (const q of a) assert.ok(q.script.includes("Narrator:"), q.id);

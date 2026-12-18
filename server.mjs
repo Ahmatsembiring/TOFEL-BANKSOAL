@@ -4,6 +4,7 @@ import { readFileSync, createReadStream, statSync, existsSync } from "node:fs";
 import { extname, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
+import {supplement} from "./tools/supplement.mjs";
 const port = Number(process.env.PORT || 6006);
 const db = new DatabaseSync(process.env.STUDY_DB || "data/study.sqlite");
 const seed = JSON.parse(readFileSync("data/seed.json", "utf8"));
@@ -214,7 +215,7 @@ createServer(async (req, res) => {
         questions: db
           .prepare("select body from questions")
           .all()
-          .map((r) => JSON.parse(r.body)),
+          .map((r) => supplement(JSON.parse(r.body))),
         passages: Object.fromEntries(
           db
             .prepare("select * from passages")

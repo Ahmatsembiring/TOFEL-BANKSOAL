@@ -28,11 +28,21 @@ export type Question = {
   translation?: string;
   note?: string;
   audio?: string;
+  adapted?: boolean;
+  reasons?: string[];
   evidence?: string;
 };
 export type Item = { id: string; answer: string; key: string; seconds: number; topic: string; sec: Sec };
-export type Result = { id: string; title: string; exam: boolean; items: Item[]; end: number };
+export type Result = {
+  diagnostic?: boolean;
+  id: string;
+  title: string;
+  exam: boolean;
+  items: Item[];
+  end: number;
+};
 export type Run = {
+  diagnostic?: boolean;
   id: string;
   title: string;
   ids: string[];
@@ -98,7 +108,27 @@ export function pack(qs: Question[], set: number) {
 export function ready(q: Question) {
   return !!(q.sec !== "L" || q.audio || q.script.trim());
 }
+export const diagnosticMinutes = { L: 3, S: 3, R: 4 };
+export function diagnosticQuestions(qs: Question[], passages: State["passages"]) {
+  const list = ["AL1", "AL34", "AL36", "TwoS1", "TwoS7", "TwoS20", "TwoR1", "TwoR2", "TwoR3"].map((id) =>
+    qs.find((q) => q.id === id),
+  );
+  return list.every(
+    (q): q is Question =>
+      !!q &&
+      ready(q) &&
+      !q.disputed &&
+      !!q.key &&
+      q.options.length === 4 &&
+      (q.sec !== "R" || !!passages[q.group]),
+  )
+    ? list
+    : [];
+}
 export function eligible(qs: Question[], passages: State["passages"]) {
+  return qs.every((q) => q.verified) && completePractice(qs, passages);
+}
+export function completePractice(qs: Question[], passages: State["passages"]) {
   return (
     secs.every((s) => {
       const a = qs.filter((q) => q.sec === s);
@@ -108,10 +138,10 @@ export function eligible(qs: Question[], passages: State["passages"]) {
           (q, j) =>
             q.n === j + 1 &&
             ready(q) &&
-            q.verified &&
+            q.options.every((option) => option.trim()) &&
             (q.sec !== "R" || passages[q.group]) &&
             q.options.length === 4 &&
-            "ABCD".includes(q.key),
+            /^[ABCD]$/.test(q.key),
         )
       );
     }) &&

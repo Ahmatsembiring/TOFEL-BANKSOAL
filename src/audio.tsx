@@ -176,12 +176,46 @@ export function AudioSettings() {
     </div>
   );
 }
+export function AudioCheck({ onReady }: { onReady: (v: boolean) => void }) {
+  const [status, set] = useState("");
+  useEffect(() => stop, []);
+  return (
+    <>
+      <button
+        type="button"
+        className="btn"
+        disabled={status === "Memutar…"}
+        onClick={() => {
+          onReady(false);
+          set("Memutar…");
+          speak("Narrator: Please check your headphones. Can you hear my voice?", {
+            finish: () => set("Selesai"),
+            fail: () => set("Gagal"),
+          });
+        }}
+      >
+        <Volume2 /> Tes audio {status}
+      </button>
+      {status === "Gagal" && <small role="alert">Periksa suara perangkat dan coba lagi sebelum mulai.</small>}
+      <label className="row">
+        <input
+          key={status}
+          type="checkbox"
+          disabled={status !== "Selesai"}
+          onChange={(e) => onReady(e.target.checked)}
+        />
+        Saya mendengar suara dengan jelas.
+      </label>
+    </>
+  );
+}
 export function Player({
   includeContext = true,
   q,
   exam = false,
   used = false,
   onPlay,
+  onFail,
   onEnd,
 }: {
   q: Question;
@@ -189,6 +223,7 @@ export function Player({
   exam?: boolean;
   used?: boolean;
   onPlay?: () => void;
+  onFail?: () => void;
   onEnd?: () => void;
 }) {
   const { prefs: p } = useData();
@@ -216,6 +251,7 @@ export function Player({
       },
       fail: () => {
         set("failed");
+        onFail?.();
         locked.current = false;
       },
     });
@@ -246,6 +282,11 @@ export function Player({
   return (
     <div className="audio stack">
       <div className="row">
+        {exam && mode === "failed" && (
+          <button type="button" className="btn" onClick={play}>
+            Coba audio lagi
+          </button>
+        )}
         {!exam && (
           <button
             type="button"

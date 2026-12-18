@@ -82,7 +82,7 @@ try {
   await p.reload();
   await wait(".hero");
   assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
-  await p.screenshot({ path: "reports/dark.png", animations: "disabled" });
+  await p.screenshot({ path: "work/dark.png", animations: "disabled" });
   await click("Ganti tema");
   await go("simulasi");
   assert.ok(await p.getByText("Simulasi penuh", { exact: true }).isDisabled());
@@ -115,7 +115,7 @@ try {
   await el('button[title="Simpan soal"]').click();
   await el(".option:nth-child(4)").click();
   await wait(".explanation");
-  await p.screenshot({ path: "reports/reading.png", animations: "disabled" });
+  await p.screenshot({ path: "work/reading.png", animations: "disabled" });
   await click("Akhiri latihan");
   await click("Konfirmasi");
   await wait("main details");
@@ -164,7 +164,7 @@ try {
   const dl = p.waitForEvent("download");
   await click("Unduh cadangan");
   const path = await (await dl).path();
-  await p.locator("input[type=file]").setInputFiles(path);
+  await p.locator('input[accept=".json"]').setInputFiles(path);
   await stable();
   assert.equal((await data()).questions.length, 570);
   await go("simulasi");

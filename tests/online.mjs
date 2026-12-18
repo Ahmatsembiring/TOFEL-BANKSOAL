@@ -4,6 +4,8 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { resolve, sep } from "node:path";
 
 const seed = JSON.parse(readFileSync("data/seed.json", "utf8"));
+import { supplement } from "../tools/supplement.mjs";
+seed.questions = seed.questions.map(supplement);
 const browser = await chromium.launch();
 const errors = [];
 const applicant = {
@@ -13,6 +15,7 @@ const applicant = {
   verified: true,
   created: new Date().toISOString(),
 };
+let issues = [];
 let reads = 0,
   saved;
 async function pageFor(owner) {
@@ -108,6 +111,19 @@ async function pageFor(owner) {
       const { member_id, decision } = req.postDataJSON();
       if (member_id === applicant.id) applicant.status = decision;
       return json([applicant]);
+    }
+    if (pathname.endsWith("/toefl_issues")) {
+      if (req.method() === "POST") {
+        issues.push({ ...req.postDataJSON(), id: "r1", created_at: new Date().toISOString() });
+        return json(null);
+      }
+      assert.ok(owner);
+      if (req.method() === "PATCH") {
+        assert.equal(req.postDataJSON().resolved, true);
+        issues = [];
+        return json({ id: "r1" });
+      }
+      return json(issues);
     }
     if (pathname.endsWith("/toefl_material")) {
       reads++;
@@ -244,6 +260,9 @@ try {
   assert.equal(saved.user_id, applicant.id);
   assert.equal(saved.body.questions, undefined);
   await student.evaluate(() => (location.hash = "pengaturan"));
+  await student.getByLabel("Nama lengkap").waitFor();
+  assert.ok(await student.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await student.screenshot({ path: "work/profile-mobile.png", animations: "disabled" });
   await student.getByLabel("Nama lengkap").fill("Belajar Mandiri");
   await student.getByLabel("Kampus").fill("Kampus Merdeka");
   await student.getByLabel("Kampus").blur();
@@ -255,6 +274,67 @@ try {
   assert.equal(saved.body.prefs.fullName, "Belajar Mandiri");
   assert.equal(saved.body.prefs.campus, "Kampus Merdeka");
   assert.match(saved.body.prefs.photo, /^data:image\/jpeg/);
+  await student.evaluate(() => {
+    speechSynthesis.speak = (u) => setTimeout(() => u.onend(), 10);
+    location.hash = "dashboard";
+  });
+  const pressStudent = (name) => student.getByRole("button", { name, exact: true }).click();
+  await student.getByText("Tes kemampuan awal").waitFor();
+  await student.screenshot({ path: "work/diagnostic-mobile.png", animations: "disabled" });
+  await pressStudent("Mulai tes awal");
+  assert.ok(await student.getByRole("button", { name: "Mulai sekarang" }).isDisabled());
+  await student.getByRole("button", { name: /Tes audio/ }).click();
+  await student.getByRole("checkbox").check();
+  await student.evaluate(() => {
+    let failed = false;
+    speechSynthesis.speak = (u) =>
+      setTimeout(() => {
+        if (!failed) {
+          failed = true;
+          u.onerror();
+        } else u.onend();
+      }, 10);
+  });
+  await pressStudent("Mulai sekarang");
+  await pressStudent("Coba audio lagi");
+  await student.waitForFunction(() => document.querySelector("progress")?.value > 0);
+  assert.equal(await student.getByText("Coba audio lagi").count(), 0);
+  async function endParts() {
+    for (const label of ["Listening", "Structure", "Reading"]) {
+      await student.getByText("Ujian · " + label, { exact: true }).waitFor();
+      await student.locator(".option").first().click();
+      await pressStudent("Akhiri bagian");
+      await pressStudent("Konfirmasi");
+    }
+  }
+  await endParts();
+  await status("Gambaran kemampuan awal");
+  await student.screenshot({ path: "work/diagnostic-result.png", animations: "disabled" });
+  await student.locator("details").first().locator("summary").click();
+  await student.getByText("Bedah pilihan jawaban").first().waitFor();
+  await student.getByText("Laporkan soal").first().click();
+  await student.getByLabel("Keterangan").fill("Cek pilihan jawaban");
+  await pressStudent("Kirim laporan");
+  await student.getByText("Laporan terkirim ke admin.").waitFor();
+  await admin.getByTitle("Laporan soal").click();
+  await admin.getByText("Cek pilihan jawaban").waitFor();
+  await admin.screenshot({ path: "work/admin-reports.png", animations: "disabled" });
+  await click("Tandai selesai");
+  await admin.getByText("Belum ada laporan di sini.").waitFor();
+  await student.evaluate(() => (location.hash = "simulasi"));
+  await pressStudent("Buka Paket B");
+  await pressStudent("Simulasi penuh · Latihan");
+  await student.getByRole("button", { name: /Tes audio/ }).click();
+  await student.getByRole("checkbox").check();
+  await pressStudent("Mulai ujian");
+  await endParts();
+  await status("Evaluasi ujian");
+  await student
+    .getByText(/dari 140/)
+    .first()
+    .waitFor();
+  await admin.getByTitle("Persetujuan akun").click();
+  await admin.getByText(/Disetujui . 1/).click();
   await click("Cabut akses");
   await admin.getByText(/Dicabut . 1/).waitFor();
   await student.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
@@ -270,7 +350,7 @@ try {
   await status("Kata sandi diperbarui");
   assert.deepEqual(errors, []);
   console.log(
-    "Online UI OK: admin dashboard, logs, filters, pagination, mobile, signup, pending, rejection, approval, progress, revocation, logout.",
+    "Online UI OK: recovery, profiles, assessment, audio retry, full practice exam, reports, admin logs, permissions and progress.",
   );
 } finally {
   await browser.close();

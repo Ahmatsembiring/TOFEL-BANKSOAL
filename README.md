@@ -28,12 +28,14 @@ Server hanya mendengarkan 127.0.0.1. Untuk memakai port berbeda, jalankan `$env:
 ## Jalur belajar pertama
 
 - **Structure → Latihan terarah** dimulai dengan soal yang sudah diperiksa. Latihan Written Expression meminta Anda memilih bagian bergaris bawah. Buka **Simulasi TOEFL → Paket A → Uji Structure** untuk mencoba keseluruhan 40 soal dengan waktu 25 menit.
-- **Listening** menyediakan 50 dialog pendek bersuara dari transkrip Paket A. Buka transkrip dan pilih Terjemahkan untuk melihat makna dialog. Untuk 200 soal lainnya, rekaman atau transkrip belum tersedia. Isi materi lewat ikon pensil di **Bank Soal**. Rekaman yang dibuat adalah sintesis suara.
+- **Tes kemampuan awal** muncul di Dashboard sampai tes selesai. Tes opsional ini memiliki sembilan soal, masing-masing tiga per bagian. Periksa suara sebelum mulai. Batas waktunya 3 menit Listening, 3 menit Structure dan 4 menit Reading. Buka evaluasi di Dashboard untuk melihat bagian yang perlu dilatih.
+- **Listening** memakai 50 transkrip Paket A dan 200 naskah latihan pengganti yang disusun dari pilihan serta kunci sumber. Paket tambahan berisi 120 dialog pendek dan 20 teks bersama untuk 80 pertanyaan. Naskah baru ditandai di aplikasi. Suara dibuat secara sintetis oleh perangkat. Admin bisa mengimpor rekaman di Bank Soal.
+- **Pembahasan** memuat alasan per pilihan A–D untuk 570 soal awal. Naskah dan alasan merupakan bahan belajar yang masih perlu diperiksa. Status validasi sumber tetap terpisah. Di mode online, gunakan **Laporkan soal** saat latihan atau dari pembahasan hasil. Admin meninjau dan menutup laporan di **Laporan soal**.
 - **Reading** menampilkan teks di kiri dan soal di kanan pada desktop. Nomor baris mengikuti baris hasil ekstraksi. Pilih teks lalu tekan ikon stabilo untuk menandai atau menghapus tanda. Terjemahan bebas membutuhkan dukungan Translator Inggris–Indonesia di browser dan mungkin memerlukan unduhan model. Kamus kartu bawaan, terjemahan yang disimpan, dan pembahasan lokal tetap tersedia tanpa itu.
 - **Bank Soal** mendukung pencarian Ctrl+K, filter, bookmark, latihan acak, penambahan dan koreksi soal. Klik teks soal untuk membukanya. Perubahan pada soal yang digunakan bersama berlaku di semua paket terkait. Level awal merupakan perkiraan berdasarkan posisi nomor di bagian masing-masing.
 - **Tinjau Kesalahan** dan **Kosakata** memakai jadwal pengulangan. **Jadwal Belajar** menyusun agenda harian. Target dan tanggal ujian memengaruhi jumlah yang disarankan. Buat ulang agenda untuk menerapkan prioritas terbaru.
 - Satu sesi bisa berjalan pada satu waktu. Selesaikan sesi agar hasil masuk riwayat. Gunakan tombol keluar untuk menyimpan posisi. Timer ujian mengikuti jam sistem dan terus berjalan walaupun tab ditutup. Batas waktu diperiksa lagi saat sesi dibuka.
-- **Ujian penuh terkunci untuk kelima paket awal** karena syarat kelengkapan dan validasi belum terpenuhi. Uji bagian tersedia untuk 40 soal Structure dan 50 Reading di setiap paket serta 50 dialog Paket A. Aplikasi melaporkan nilai mentah dan persentase. Tidak ada tabel konversi terverifikasi pada dokumen ini.
+- **Simulasi penuh · Latihan** tersedia di Paket B dan Practice Test One, Two, Three dengan materi tambahan. Timer berjalan 35, 25 dan 55 menit untuk 50 soal Listening, 40 Structure dan 50 Reading. Paket A hanya memiliki dialog pendek sehingga tersedia per bagian. Hasil menampilkan skor mentah, akurasi dan saran belajar. Belum ada tabel konversi resmi. Label simulasi tervalidasi hanya berlaku jika seluruh soal telah diperiksa.
 
 ## Menambah materi dan mencadangkan progres
 
@@ -48,6 +50,15 @@ Periksa teks, opsi, kunci dan sumber terlebih dahulu. Isi pembahasan, terjemahan
 Mode lokal tetap menggunakan SQLite. Untuk memeriksa koneksi sebelum migrasi, salin `.env.example` menjadi `.env.local` jika berkas itu belum ada. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` dari menu **Connect** di proyek Supabase. Gunakan kunci berawalan `sb_publishable_`. Variabel `VITE_` dapat dibaca di browser, jadi jangan masukkan password, `sb_secret_`, atau `service_role`.
 
 Jalankan `npm.cmd run check:supabase` untuk memeriksa URL, kunci publik, dan status pendaftaran akun melalui Supabase Auth. Pemeriksaan ini tidak mengunggah soal atau progres dan tidak menguji izin tabel.
+
+### Memperbarui proyek Supabase yang sudah berjalan
+
+1. Selesaikan penyimpanan di semua perangkat. Jalankan `npm.cmd run upgrade:supabase` dari folder proyek untuk menghasilkan `work/upgrade.sql`.
+2. Salin seluruh isi berkas tersebut ke **SQL Editor → New query** pada proyek yang benar. Pilih **Run**. Skrip memasang tabel laporan beserta aturan akses dan menambahkan materi untuk soal yang cocok dengan data awal. Skrip mempertahankan progres pengguna. Data awal tanpa suntingan menghasilkan `listening_siap = 250`, `naskah_latihan = 200`, dan `pembahasan = 570`. Jika bank sudah diedit, periksa selisihnya di Bank Soal.
+3. Setelah kode terbaru terpasang di Vercel, muat ulang aplikasi. Di **Authentication → URL Configuration** periksa URL produksi termasuk garis miring akhir di daftar alamat pengalihan. Uji **Lupa kata sandi?** menggunakan akun sendiri dan buka tautan yang diterima. Pengiriman email mengikuti konfigurasi layanan email proyek. Lihat [pemulihan kata sandi](https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail) dan [pengaturan pengalihan](https://supabase.com/docs/guides/auth/redirect-urls).
+4. Di **Pengaturan → Profil saya**, pilih foto JPG, PNG atau WebP maksimal 5 MB. Aplikasi memotong bagian tengah dan menyimpan JPEG 160 × 160 bersama preferensi pribadi. Nama lengkap, kampus, nama panggilan dan target disimpan saat berpindah kolom.
+
+Perubahan konten berada di `data/supplement.json`. Mode lokal menggabungkannya saat membuka bank soal. Perintah untuk instalasi baru di bawah sudah menyertakannya.
 
 ### Menetapkan satu admin dan memindahkan data
 

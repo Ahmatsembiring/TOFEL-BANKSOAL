@@ -208,6 +208,17 @@ function Editor({ item, close }: { item: Question; close: () => void }) {
           field("fix", "Perbaikan Written Expression (∅ untuk hapus, kosong untuk Structure)")}
         {field("translation", "Terjemahan Indonesia", true)}
         {field("note", "Pembahasan", true)}
+        {q.options.map((_, i) => (
+          <label key={i}>
+            Alasan pilihan {"ABCD"[i]}
+            <textarea
+              value={q.reasons?.[i] || ""}
+              onChange={(e) =>
+                patch({ reasons: q.options.map((_, j) => (j === i ? e.target.value : q.reasons?.[j] || "")) })
+              }
+            />
+          </label>
+        ))}
         <label className="row">
           <input
             type="checkbox"

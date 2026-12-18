@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
+import { upgrade } from "../tools/supplement.mjs";
 import { prepare } from "../tools/prepare-supabase.mjs";
 
 test("Registration, owner approval, progress isolation and revocation", async () => {
@@ -34,6 +35,25 @@ test("Registration, owner approval, progress isolation and revocation", async ()
       { admin: "owner@example.test", soal: 570, bacaan: 20, progres_admin: false },
     ]);
     await db.exec(setup);
+    const raw = JSON.parse(readFileSync("data/seed.json", "utf8")).questions;
+    raw.find((q) => q.id === "OneL1").script = "Custom audio text";
+    await db.query(
+      "update public.toefl_material set body=jsonb_set(body,'{questions}',$1::jsonb) where id=1",
+      [JSON.stringify(raw)],
+    );
+    await db.exec(upgrade());
+    const before = await first("select rev from public.toefl_material");
+    const upgraded = await db.exec(upgrade());
+    assert.equal(Number(upgraded.at(-1).rows[0].listening_siap), 250);
+    assert.equal(Number(upgraded.at(-1).rows[0].naskah_latihan), 199);
+    assert.equal(Number(upgraded.at(-1).rows[0].pembahasan), 569);
+    assert.equal(
+      await first(
+        "select q->>'script' from public.toefl_material m, jsonb_array_elements(body->'questions') q where q->>'id'='OneL1'",
+      ),
+      "Custom audio text",
+    );
+    assert.equal(await first("select rev from public.toefl_material"), before);
     const migration = readFileSync("supabase/admin.sql", "utf8");
     await db.exec(`insert into toefl_private.decisions(user_id,status) values ('${other}','rejected')`);
     await db.exec(migration);

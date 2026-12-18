@@ -30,7 +30,8 @@ export function Explanation({ q, answer }: { q: Question; answer: string }) {
         · Kunci {q.key}. {q.options[k]}
       </b>
       {!q.verified && <small>Kunci mengikuti sumber dan masih perlu diperiksa.</small>}
-      {q.script && <div className="english pre">{q.script}</div>}
+      {q.adapted && <small>Naskah latihan pengganti</small>}
+      {q.script && <div className="english pre">{[q.context, q.script].filter(Boolean).join("\n")}</div>}
       {q.stem && (
         <div className="english">
           {q.fix
@@ -62,6 +63,22 @@ export function Explanation({ q, answer }: { q: Question; answer: string }) {
         <p>{tip}</p>
         {ex && <i>{ex}</i>}
       </div>
+      {q.reasons?.some(Boolean) && (
+        <div className="stack">
+          <h3>Bedah pilihan jawaban</h3>
+          {q.options.map(
+            (v, i) =>
+              q.reasons?.[i] && (
+                <div key={i}>
+                  <b className={i === k ? "blue" : ""}>
+                    {"ABCD"[i]} · {v}
+                  </b>
+                  <p>{q.reasons[i]}</p>
+                </div>
+              ),
+          )}
+        </div>
+      )}
       <Source q={q} />
       <Report id={q.id} />
     </div>

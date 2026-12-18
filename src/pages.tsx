@@ -25,7 +25,7 @@ import { online, mayEdit } from "./online";
 import { Logout } from "./access";
 export { Bank } from "./bank";
 export function Learn({ sec }: { sec?: Sec }) {
-  const { topics, learned, history } = useData();
+  const { topics, learned, history, questions } = useData();
   const [tab, set] = useState<Sec>(sec || "L");
   const [level, choose] = useState("");
   const all = section(tab).filter((x) => !level || x.level === level);
@@ -73,8 +73,9 @@ export function Learn({ sec }: { sec?: Sec }) {
           </div>
           {tab === "L" && (
             <p>
-              50 dialog pendek memiliki transkrip. Untuk paket lain, tambahkan rekaman atau transkrip di bank
-              soal sebelum berlatih.
+              {questions.filter((q) => q.sec === "L" && ready(q)).length} soal siap diputar. Naskah latihan
+              ditulis untuk melengkapi audio yang tidak tersedia. Teks diputar dengan suara sintetis kecuali
+              jika ada rekaman.
             </p>
           )}
           <div className="row wrap">
@@ -629,20 +630,27 @@ function ProfilePhoto() {
   }
   return (
     <div className="row wrap">
-      {p.photo && <img className="portrait" width={76} height={76} src={p.photo} alt="Foto profil" />}
-      <label>
-        Foto profil · JPG, PNG, WebP hingga 5 MB
-        <input
-          type="file"
-          disabled={busy}
-          accept="image/png,image/jpeg,image/webp"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) void upload(f);
-            e.target.value = "";
-          }}
-        />
-      </label>
+      {p.photo ? (
+        <img className="portrait" width={72} height={72} src={p.photo} alt="Foto profil" />
+      ) : (
+        <span className="portrait initial">{p.name[0]?.toUpperCase()}</span>
+      )}
+      <div>
+        <label className="btn uploadPhoto">
+          {busy ? "Memproses…" : p.photo ? "Ganti foto" : "Pilih foto"}
+          <input
+            type="file"
+            disabled={busy}
+            accept="image/png,image/jpeg,image/webp"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void upload(f);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <small>JPG, PNG, WebP · Maksimal 5 MB</small>
+      </div>
       {p.photo && (
         <button className="link" type="button" disabled={busy} onClick={() => setPrefs({ photo: "" })}>
           Hapus foto

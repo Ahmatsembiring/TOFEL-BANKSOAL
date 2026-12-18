@@ -13,18 +13,35 @@ import {
   SlidersHorizontal,
   Clock3,
 } from "lucide-react";
-import { stats, breakdown, dateKey, day, secs, names, clock, type Result, type Item, ready } from "./model";
+import {
+  diagnosticQuestions,
+  stats,
+  breakdown,
+  dateKey,
+  day,
+  secs,
+  names,
+  clock,
+  type Result,
+  type Item,
+  ready,
+} from "./model";
 import { go, start, useData, section } from "./store";
-import { Bar, Empty, Page, SectionArt, Task, Badge, dateLabel, Back } from "./ui";
+import { AudioCheck } from "./audio";
+import { Modal, Bar, Empty, Page, SectionArt, Task, Badge, dateLabel, Back } from "./ui";
 import { Explanation } from "./explain";
 import "./dashboard.css";
 export function Dashboard() {
-  const { prefs, questions, history, run } = useData();
+  const { prefs, questions, history, run, passages } = useData();
   const items = history.flatMap((r) => r.items),
     answered = items.filter((i) => i.answer);
   const all = stats(answered),
     time = stats(items).seconds;
-  const exams = history.filter((r) => r.exam);
+  const exams = history.filter((r) => r.exam && !r.diagnostic);
+  const initial = history.findLast((r) => r.diagnostic);
+  const placement = diagnosticQuestions(questions, passages);
+  const [preparing, prepare] = useState(false),
+    [heard, confirmAudio] = useState(false);
   const weak = breakdown(items).find((x) => x.acc < 85);
   const training = questions.filter(
     (q) => ready(q) && (!q.disputed || q.verified) && q.topic === weak?.topic,
@@ -80,6 +97,49 @@ export function Dashboard() {
           </button>
         </div>
       </div>
+      {!run && (!initial || stats(initial.items).blank > 0) && placement.length > 0 && (
+        <section className="card spread wrap placement">
+          <div>
+            <h2>Tes kemampuan awal</h2>
+            <p>9 soal · 10 menit · Siapkan earphone. Audio diputar sekali.</p>
+            <small>Listening 3 menit · Structure 3 menit · Reading 4 menit</small>
+          </div>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => {
+              confirmAudio(false);
+              prepare(true);
+            }}
+          >
+            {initial ? "Ulangi tes awal" : "Mulai tes awal"} <ArrowRight />
+          </button>
+        </section>
+      )}
+      {preparing && (
+        <Modal title="Persiapan tes awal" close={() => prepare(false)}>
+          <div className="stack">
+            <p>
+              Kerjakan tiga soal per bagian. Waktu tetap berjalan saat tab ditutup. Pembahasan terbuka setelah
+              tes selesai.
+            </p>
+            <AudioCheck onReady={confirmAudio} />
+            <button
+              type="button"
+              className="btn primary"
+              disabled={!heard}
+              onClick={() => start(placement, "Tes kemampuan awal", true, true)}
+            >
+              Mulai sekarang
+            </button>
+          </div>
+        </Modal>
+      )}
+      {initial && (
+        <a className="link" href={"#hasil/" + initial.id}>
+          Lihat evaluasi tes awal <ChevronRight />
+        </a>
+      )}
       <div className="four metrics">
         {metrics.map(({ icon: Icon, name, val, unit, color }) => (
           <div className={"card " + color} key={name}>
@@ -437,6 +497,46 @@ export function Analytics() {
     </>
   );
 }
+function Evaluation({ result }: { result: Result }) {
+  const ranking = secs
+    .map((s) => ({ sec: s, ...stats(result.items.filter((i) => i.sec === s)) }))
+    .filter((x) => x.total)
+    .sort((a, b) => a.acc - b.acc);
+  const weakest = ranking[0],
+    overall = stats(result.items);
+  if (!weakest) return null;
+  const incomplete = overall.blank > 0;
+  return (
+    <div className="card stack">
+      <h2>{result.diagnostic ? "Gambaran kemampuan awal" : "Evaluasi ujian"}</h2>
+      <p>
+        {incomplete
+          ? "Masih ada soal kosong. Akurasi mencakup semua nomor."
+          : overall.acc >= 85
+            ? "Pemahaman kuat pada soal yang dikerjakan."
+            : overall.acc >= 60
+              ? "Dasar sudah terbentuk. Perdalam bagian yang paling sering keliru."
+              : "Mulai dari konsep dasar dan latihan terarah."}
+      </p>
+      {result.diagnostic && (
+        <small>Tes singkat ini hanya menunjukkan hasil sembilan soal dan tidak memprediksi skor resmi.</small>
+      )}
+      {ranking.map((x) => (
+        <div className="spread" key={x.sec}>
+          <b>{names[x.sec]}</b>
+          <span>
+            {x.correct}/{x.total} benar · {x.blank} kosong · {x.acc}%
+          </span>
+        </div>
+      ))}
+      {overall.acc < 100 && (
+        <a className="link" href={"#" + weakest.sec}>
+          Latih {names[weakest.sec]} <ChevronRight />
+        </a>
+      )}
+    </div>
+  );
+}
 export function ResultView({ id }: { id: string }) {
   const { history, questions } = useData(),
     r = history.find((a) => a.id === id);
@@ -473,6 +573,7 @@ export function ResultView({ id }: { id: string }) {
           TOEFL dan pencapaian target belum dapat dihitung.
         </p>
       </div>
+      {r.exam && <Evaluation result={r} />}
       <Skills items={r.items} />
       <Topics items={r.items} />
       <div className="card">

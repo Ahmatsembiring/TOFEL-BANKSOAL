@@ -465,6 +465,40 @@ nav a.active {
   border-radius: 0;
   gap: 11px;
 }
+.portrait.initial {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  font-size: 28px;
+  font-weight: 750;
+  color: var(--blue);
+  background: var(--hover);
+}
+.uploadPhoto.btn {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  overflow: hidden;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+.uploadPhoto input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.uploadPhoto:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.placement {
+  border-left: 4px solid var(--blue);
+}
+.placement p {
+  margin: 6px 0;
+}
 .portrait {
   border-radius: 50%;
   object-fit: cover;

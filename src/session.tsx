@@ -5,7 +5,6 @@ import {
   Maximize,
   Flag,
   Timer,
-  Volume2,
   LogOut,
   Highlighter,
   Languages,
@@ -15,6 +14,8 @@ import {
 import { useData, save, current, toast, setPrefs, go, start } from "./store";
 import {
   duration,
+  completePractice,
+  diagnosticMinutes,
   full,
   names,
   secs,
@@ -32,7 +33,7 @@ import {
   type Question,
 } from "./model";
 import { Mark, Bar, Modal, Page, Badge } from "./ui";
-import { Player, speak, stop } from "./audio";
+import { AudioCheck, Player, stop } from "./audio";
 import { AddWord } from "./pages";
 import { notes, deck } from "./lessons";
 import { Explanation } from "./explain";
@@ -53,10 +54,10 @@ export function Exam() {
   const { questions, passages, run } = useData();
   const [set, select] = useState(0),
     [checked, check] = useState(false),
-    [test, testing] = useState(""),
     [part, choose] = useState<Sec | "all" | null>(null);
   const qs = pack(questions, set),
-    complete = eligible(qs, passages);
+    complete = eligible(qs, passages),
+    playable = completePractice(qs, passages);
   const list = qs.filter((q) => part === "all" || part === q.sec);
   const hasListening = list.some((q) => q.sec === "L");
   useEffect(() => stop, []);
@@ -95,14 +96,27 @@ export function Exam() {
               <h2>{sets[set]} · 140 soal</h2>
               <p>115 menit · {qs.filter((q) => q.verified).length} soal divalidasi</p>
             </div>
-            <button type="button" className="btn primary" disabled={!complete} onClick={() => choose("all")}>
-              Simulasi penuh
+            <button type="button" className="btn primary" disabled={!playable} onClick={() => choose("all")}>
+              {complete || !playable ? "Simulasi penuh" : "Simulasi penuh · Latihan"}
             </button>
           </div>
           {!complete && (
             <div className="hint">
-              Simulasi penuh terkunci sampai seluruh soal, kunci, dan tiga jenis materi Listening divalidasi.
-              Periksa status setiap bagian sebelum menggunakan nilai latihan.
+              {playable
+                ? "Mode latihan tersedia untuk 140 soal. Sebagian kunci masih perlu diperiksa. Hasil berupa skor mentah untuk evaluasi pribadi."
+                : "Simulasi penuh membutuhkan seluruh soal, bacaan dan tiga jenis Listening."}
+              {!playable && set === 0 && completePractice(pack(questions, 1), passages) && (
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    select(1);
+                    check(false);
+                  }}
+                >
+                  Buka Paket B <ChevronRight />
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -158,10 +172,17 @@ export function Exam() {
           title={sets[set] + " · " + (part === "all" ? "Simulasi penuh" : names[part])}
           close={() => {
             choose(null);
+            check(false);
             stop();
           }}
         >
           <div className="stack">
+            {list.some((q) => q.adapted) && (
+              <p>
+                Naskah Listening pengganti dibacakan dengan suara sintetis. Sebagian soal masih perlu
+                ditinjau.
+              </p>
+            )}
             {secs
               .filter((s) => s === part || part === "all")
               .map((s) => (
@@ -194,41 +215,24 @@ export function Exam() {
                   </details>
                 </div>
               ))}
-            {hasListening && (
-              <>
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={test === "Memutar…"}
-                  onClick={() => {
-                    testing("Memutar…");
-                    speak("Narrator: Please check your headphones. Can you hear my voice?", {
-                      finish: () => testing("Selesai"),
-                      fail: () => testing("Gagal"),
-                    });
-                  }}
-                >
-                  <Volume2 />
-                  Tes audio {test}
-                </button>
-                <label className="row">
-                  <input
-                    type="checkbox"
-                    disabled={test !== "Selesai"}
-                    checked={checked}
-                    onChange={(e) => check(e.target.checked)}
-                  />
-                  Saya mendengar suara dengan jelas.
-                </label>
-              </>
-            )}
+            {hasListening && <AudioCheck onReady={check} />}
             <button
               type="button"
               className="btn primary"
-              disabled={hasListening && (!checked || test !== "Selesai")}
+              disabled={hasListening && !checked}
               onClick={() => {
                 stop();
-                start(list, sets[set] + " · " + (part === "all" ? "Simulasi penuh" : names[part]), true);
+                start(
+                  list,
+                  sets[set] +
+                    " · " +
+                    (part === "all"
+                      ? complete
+                        ? "Simulasi penuh"
+                        : "Simulasi penuh (latihan)"
+                      : names[part]),
+                  true,
+                );
               }}
             >
               Mulai ujian
@@ -393,13 +397,13 @@ export function Session() {
   const last = board.at(-1)!.i === r.index;
   const elapsed = useRef(0);
   const spent = () => ({ ...current().run!.spent, [id]: (current().run!.spent[id] || 0) + elapsed.current });
-  function jump(i: number) {
+  function jump(i: number, deadline = r.deadline) {
     const t = spent();
     elapsed.current = 0;
     setAdvance(0);
     show(false);
     ask("");
-    patchRun({ index: i, spent: t });
+    patchRun({ index: i, spent: t, deadline });
     document.querySelector(".paper")?.scrollTo(0, 0);
     window.scrollTo(0, 0);
   }
@@ -408,9 +412,10 @@ export function Session() {
     if (!a || a.id !== r.id || a.index !== r.index) return;
     const n = exam ? nextSection(a, map) : -1;
     if (n >= 0) {
-      const endAt = Math.min(a.deadline, Date.now()) + duration[map.get(a.ids[n])!.sec] * 60000;
-      jump(n);
-      patchRun({ deadline: endAt });
+      const endAt =
+        Math.min(a.deadline, Date.now()) +
+        (r.diagnostic ? diagnosticMinutes : duration)[map.get(a.ids[n])!.sec] * 60000;
+      jump(n, endAt);
       return;
     }
     const t = spent();
@@ -425,7 +430,7 @@ export function Session() {
         seconds: t[k] || 0,
       };
     });
-    const result = { id: r.id, items, end: Date.now(), title: r.title, exam };
+    const result = { id: r.id, items, end: Date.now(), title: r.title, exam, diagnostic: r.diagnostic };
     save({ run: null, history: [...current().history, result] });
     go("hasil/" + r.id);
   }
@@ -528,6 +533,7 @@ export function Session() {
             {!exam && !shown && <Report key={id} id={id} />}
             {s === "L" && (
               <>
+                {q.adapted && !q.audio && <small>Naskah latihan · Suara sintetis</small>}
                 <Player
                   includeContext={!exam || firstInGroup}
                   key={q.id}
@@ -536,6 +542,11 @@ export function Session() {
                   used={r.played.includes(id)}
                   onPlay={() => {
                     if (exam) patchRun({ played: [...r.played, id] });
+                  }}
+                  onFail={() => {
+                    const active = current().run;
+                    if (exam && active && active.ids[active.index] === id)
+                      patchRun({ played: active.played.filter((k) => k !== id) });
                   }}
                   onEnd={() => {
                     if (exam) setAdvance(Date.now() + 12000);

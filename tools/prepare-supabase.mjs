@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import {supplement} from "./supplement.mjs";
 import { notes } from "../src/notes.ts";
 
 export function prepare(owner, path, email = "") {
@@ -36,6 +37,7 @@ export function prepare(owner, path, email = "") {
       db.close();
     }
   }
+  material.questions=material.questions.map(supplement);
   for (const question of material.questions) {
     const info = notes[question.id];
     if (!info) continue;
