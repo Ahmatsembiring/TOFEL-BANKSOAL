@@ -154,7 +154,11 @@ export default function App() {
           ))}
         </nav>
         <button type="button" className="profile" onClick={() => go("pengaturan")}>
-          <i>{p.name.slice(0, 1).toUpperCase()}</i>
+          {p.photo ? (
+            <img className="portrait" src={p.photo} alt="" width={38} height={38} />
+          ) : (
+            <i>{p.name.slice(0, 1).toUpperCase()}</i>
+          )}
           <span>
             <b>{p.name}</b>
             <small>{admin ? "Administrator" : "Pelajar mandiri"}</small>

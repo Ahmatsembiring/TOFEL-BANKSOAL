@@ -112,6 +112,10 @@
   font-size: 14px;
   margin-bottom: 9px;
 }
+.entryField .forgotLink {
+  font-size: 13px;
+  margin-bottom: 9px;
+}
 .entryInput {
   position: relative;
   display: flex;

@@ -38,6 +38,14 @@ async function pageFor(owner) {
       return route.fulfill({ path });
     }
     const json = (data) => route.fulfill({ json: data, headers: { "access-control-allow-origin": "*" } });
+    if (pathname === "/auth/v1/user") {
+      if (req.method() === "PUT") assert.equal(req.postDataJSON().password, "example-only-new");
+      return json(user);
+    }
+    if (pathname === "/auth/v1/recover") {
+      assert.equal(req.postDataJSON().email, user.email);
+      return json({});
+    }
     if (pathname === "/auth/v1/signup") return json({ ...user, identities: [] });
     if (pathname === "/auth/v1/resend") {
       const { type, email } = req.postDataJSON();
@@ -133,6 +141,11 @@ async function pageFor(owner) {
     await p.locator("[name=password]").fill("example-only");
   };
   if (!owner) {
+    await press("Lupa kata sandi?");
+    await p.getByLabel("Email akun").fill(user.email);
+    await press("Kirim tautan");
+    await p.getByText(/Jika akun terdaftar/).waitFor();
+    await press("Kembali ke halaman masuk");
     await password.fill("example-only");
     await press("Tampilkan kata sandi");
     await press("Belum punya akun? Daftar");
@@ -230,12 +243,31 @@ try {
   await student.waitForTimeout(180);
   assert.equal(saved.user_id, applicant.id);
   assert.equal(saved.body.questions, undefined);
+  await student.evaluate(() => (location.hash = "pengaturan"));
+  await student.getByLabel("Nama lengkap").fill("Belajar Mandiri");
+  await student.getByLabel("Kampus").fill("Kampus Merdeka");
+  await student.getByLabel("Kampus").blur();
+  await student
+    .locator('input[accept="image/png,image/jpeg,image/webp"]')
+    .setInputFiles("work/login-mobile.png");
+  await student.getByText("Hapus foto").waitFor();
+  await student.waitForTimeout(200);
+  assert.equal(saved.body.prefs.fullName, "Belajar Mandiri");
+  assert.equal(saved.body.prefs.campus, "Kampus Merdeka");
+  assert.match(saved.body.prefs.photo, /^data:image\/jpeg/);
   await click("Cabut akses");
   await admin.getByText(/Dicabut . 1/).waitFor();
   await student.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await status("Akses dicabut");
   await student.getByText("Keluar").click();
   await status("Masuk ke ruang belajar");
+  await student.goto(
+    "https://app.example.test/?test=reset#access_token=mock&refresh_token=refresh&expires_in=3600&token_type=bearer&type=recovery",
+  );
+  await student.getByLabel("Kata sandi baru").fill("example-only-new");
+  await student.getByLabel("Ulangi kata sandi").fill("example-only-new");
+  await student.getByRole("button", { name: "Simpan kata sandi" }).click();
+  await status("Kata sandi diperbarui");
   assert.deepEqual(errors, []);
   console.log(
     "Online UI OK: admin dashboard, logs, filters, pagination, mobile, signup, pending, rejection, approval, progress, revocation, logout.",

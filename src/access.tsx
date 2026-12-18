@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   UserRoundX,
 } from "lucide-react";
-import { access, client, members, type Member, type Access } from "./online";
+import { access, recoveryLink, client, members, type Member, type Access } from "./online";
 import { init, flush } from "./store";
 import { Page } from "./ui";
 import "./access.css";
@@ -96,13 +96,104 @@ function Resend({ email }: { email: string }) {
   );
 }
 
+function Recovery({ reset, close }: { reset: boolean; close: () => void }) {
+  const [busy, wait] = useState(false);
+  const [done, finish] = useState(false);
+  const [message, notify] = useState("");
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const data = new FormData(e.currentTarget);
+    const password = String(data.get("password"));
+    if (reset && password !== data.get("confirm")) return notify("Kedua kata sandi harus sama.");
+    wait(true);
+    notify("");
+    try {
+      const { error } = reset
+        ? await client!.auth.updateUser({ password })
+        : await client!.auth.resetPasswordForEmail(String(data.get("email")).trim(), {
+            redirectTo: location.origin + "/",
+          });
+      if (error)
+        notify(
+          error.status === 429
+            ? "Terlalu banyak permintaan. Coba lagi nanti."
+            : reset
+              ? "Gagal mengubah kata sandi. Gunakan kata sandi baru atau minta tautan baru."
+              : "Tautan belum bisa dikirim. Coba lagi nanti.",
+        );
+      else finish(true);
+    } catch {
+      notify("Periksa koneksi internet kamu.");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <Entry>
+      <h1>
+        {done
+          ? reset
+            ? "Kata sandi diperbarui"
+            : "Periksa email kamu"
+          : reset
+            ? "Buat kata sandi baru"
+            : "Lupa kata sandi?"}
+      </h1>
+      <p>
+        {done
+          ? reset
+            ? "Gunakan kata sandi baru saat masuk berikutnya."
+            : "Jika akun terdaftar, tautan untuk mengganti kata sandi akan dikirim ke email kamu. Periksa juga folder spam."
+          : reset
+            ? "Gunakan minimal 8 karakter."
+            : "Masukkan email akunmu untuk menerima tautan pemulihan."}
+      </p>
+      {!done && (
+        <form className="stack" onSubmit={submit}>
+          {reset ? (
+            <>
+              <label>
+                Kata sandi baru
+                <input name="password" type="password" autoComplete="new-password" minLength={8} required />
+              </label>
+              <label>
+                Ulangi kata sandi
+                <input name="confirm" type="password" autoComplete="new-password" minLength={8} required />
+              </label>
+            </>
+          ) : (
+            <label>
+              Email akun
+              <input required name="email" type="email" autoComplete="email" />
+            </label>
+          )}
+          {message && (
+            <p className="accessError" role="alert">
+              {message}
+            </p>
+          )}
+          <button type="submit" className="btn primary" disabled={busy}>
+            {busy ? "Memproses…" : reset ? "Simpan kata sandi" : "Kirim tautan"}
+          </button>
+        </form>
+      )}
+      <button type="button" className="link" disabled={busy} onClick={close}>
+        {reset ? (done ? "Lanjutkan" : "Batal") : "Kembali ke halaman masuk"}
+      </button>
+    </Entry>
+  );
+}
+
 function Login() {
+  const [forgot, setForgot] = useState(false);
   const [signup, setSignup] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [verifyEmail, setVerifyEmail] = useState("");
   const sent = !!verifyEmail;
+  if (forgot) return <Recovery reset={false} close={() => setForgot(false)} />;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
@@ -165,7 +256,23 @@ function Login() {
             </div>
           </div>
           <div className="entryField">
-            <label htmlFor="entry-password">Kata sandi</label>
+            <div className="spread">
+              <label htmlFor="entry-password">Kata sandi</label>
+              {!signup && (
+                <button
+                  className="link forgotLink"
+                  disabled={busy}
+                  type="button"
+                  onClick={() => {
+                    setShowPassword(false);
+                    setMessage("");
+                    setForgot(true);
+                  }}
+                >
+                  Lupa kata sandi?
+                </button>
+              )}
+            </div>
             <div className="entryInput">
               <LockKeyhole aria-hidden="true" />
               <input
@@ -251,6 +358,7 @@ export function Logout() {
 }
 
 export function Gate({ children }: { children: ReactNode }) {
+  const [recover, setRecover] = useState(recoveryLink);
   const [id, setId] = useState<string | null>();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Access>();
@@ -262,6 +370,7 @@ export function Gate({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = client.auth.onAuthStateChange((_event, session) => {
+      if (_event === "PASSWORD_RECOVERY") setRecover(true);
       const next = session?.user.id;
       if (activeId && activeId !== next) {
         setRole(undefined);
@@ -276,7 +385,7 @@ export function Gate({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
   useEffect(() => {
-    if (!id) return;
+    if (!id || recover) return;
     let disposed = false,
       loaded = false,
       checking = false;
@@ -312,7 +421,7 @@ export function Gate({ children }: { children: ReactNode }) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [id, email]);
+  }, [id, email, recover]);
   if (!client)
     return (
       <Entry>
@@ -321,6 +430,7 @@ export function Gate({ children }: { children: ReactNode }) {
       </Entry>
     );
   if (id === null) return <Login />;
+  if (id && recover) return <Recovery reset close={() => setRecover(false)} />;
   if (!error && (role === "approved" || role === "admin")) return <>{children}</>;
   if (!error && !role)
     return (

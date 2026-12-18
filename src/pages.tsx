@@ -595,6 +595,62 @@ export function Planner() {
     </>
   );
 }
+function ProfilePhoto() {
+  const { prefs: p } = useData();
+  const [busy, wait] = useState(false);
+  async function upload(file: File) {
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024)
+      return toast("Pilih JPG, PNG, atau WebP hingga 5 MB.");
+    wait(true);
+    try {
+      const bitmap = await createImageBitmap(file);
+      const size = Math.min(bitmap.width, bitmap.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 160;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(
+        bitmap,
+        (bitmap.width - size) / 2,
+        (bitmap.height - size) / 2,
+        size,
+        size,
+        0,
+        0,
+        160,
+        160,
+      );
+      bitmap.close();
+      setPrefs({ photo: canvas.toDataURL("image/jpeg", 0.8) });
+    } catch {
+      toast("Foto tidak dapat dibaca. Coba foto lain.");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div className="row wrap">
+      {p.photo && <img className="portrait" width={76} height={76} src={p.photo} alt="Foto profil" />}
+      <label>
+        Foto profil · JPG, PNG, WebP hingga 5 MB
+        <input
+          type="file"
+          disabled={busy}
+          accept="image/png,image/jpeg,image/webp"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void upload(f);
+            e.target.value = "";
+          }}
+        />
+      </label>
+      {p.photo && (
+        <button className="link" type="button" disabled={busy} onClick={() => setPrefs({ photo: "" })}>
+          Hapus foto
+        </button>
+      )}
+    </div>
+  );
+}
 export function SettingsPage() {
   const d = useData(),
     p = d.prefs;
@@ -673,6 +729,28 @@ export function SettingsPage() {
       />
       <div className="stack">
         <div className="card stack">
+          <h2>Profil saya</h2>
+          <ProfilePhoto />
+          <div className="two">
+            <label>
+              Nama lengkap
+              <input
+                autoComplete="name"
+                defaultValue={p.fullName}
+                maxLength={80}
+                onBlur={(e) => setPrefs({ fullName: e.target.value.trim() })}
+              />
+            </label>
+            <label>
+              Kampus
+              <input
+                autoComplete="organization"
+                defaultValue={p.campus}
+                maxLength={100}
+                onBlur={(e) => setPrefs({ campus: e.target.value.trim() })}
+              />
+            </label>
+          </div>
           <div className="two">
             <label>
               Nama panggilan

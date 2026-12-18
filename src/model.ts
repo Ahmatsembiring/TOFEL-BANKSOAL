@@ -57,6 +57,9 @@ export type Word = {
 };
 export const prefs = {
   name: "Ahmat",
+  fullName: "",
+  campus: "",
+  photo: "",
   dark: false,
   small: false,
   target: 600,
