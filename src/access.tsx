@@ -8,6 +8,8 @@ import {
   LockKeyhole,
   LogOut,
   Mail,
+  Pause,
+  Play,
   RefreshCw,
   ShieldCheck,
   UserRoundX,
@@ -17,23 +19,103 @@ import { init, flush } from "./store";
 import { Page } from "./ui";
 import "./access.css";
 
+const captions = [
+  ["Better English.", "Bigger dreams."],
+  ["Small steps.", "Real progress."],
+  ["Study today.", "Shine tomorrow."],
+];
+
+function GraduateScene() {
+  const [slide, setSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  function select(index: number) {
+    setPaused(true);
+    setSlide((index + captions.length) % captions.length);
+  }
+
+  return (
+    <figure
+      className="graduateScene"
+      data-paused={paused}
+      onPointerDown={(event) => {
+        if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button")) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        start.current = { x: event.clientX, y: event.clientY };
+      }}
+      onPointerCancel={() => {
+        start.current = null;
+      }}
+      onPointerUp={(event) => {
+        if (!start.current || !event.isPrimary) return;
+        const dx = event.clientX - start.current.x;
+        const dy = event.clientY - start.current.y;
+        start.current = null;
+        if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) select(slide + (dx < 0 ? 1 : -1));
+      }}
+    >
+      <img
+        src="/graduates-760.webp"
+        srcSet="/graduates-760.webp 760w, /graduates-1254.webp 1254w"
+        sizes="(max-width: 820px) 100vw, (max-width: 1500px) 56vw, 820px"
+        width="1254"
+        height="1254"
+        fetchPriority="high"
+        alt="Tiga wisudawan bertoga merayakan kelulusan di depan kampus."
+      />
+      <div className="graduateGlints" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+      <button
+        type="button"
+        className="captionToggle"
+        aria-label={paused ? "Putar animasi" : "Jeda animasi"}
+        onClick={() => setPaused(!paused)}
+      >
+        {paused ? <Play /> : <Pause />}
+      </button>
+      <fieldset className="captionSteps" aria-label="Pilihan kutipan">
+        {captions.map(([title], index) => (
+          <button
+            key={title}
+            type="button"
+            aria-label={`Kutipan ${index + 1} dari ${captions.length}`}
+            aria-current={index === slide}
+            onClick={() => select(index)}
+            onKeyDown={(event) => {
+              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+              const next =
+                (index + (event.key === "ArrowRight" ? 1 : -1) + captions.length) % captions.length;
+              select(next);
+              event.currentTarget.parentElement?.querySelectorAll("button")[next]?.focus();
+            }}
+          >
+            <span>
+              {index === slide && <i onAnimationEnd={() => setSlide((index + 1) % captions.length)} />}
+            </span>
+          </button>
+        ))}
+      </fieldset>
+      <figcaption lang="en" aria-live={paused ? "polite" : "off"}>
+        {captions.map(([headline, accent], index) => (
+          <span key={headline} aria-hidden={index !== slide}>
+            {headline} <em>{accent}</em>
+          </span>
+        ))}
+      </figcaption>
+    </figure>
+  );
+}
+
 function Entry({ children }: { children: ReactNode }) {
   return (
     <div className="entry">
-      <figure className="graduateScene">
-        <img
-          src="/graduates-760.webp"
-          srcSet="/graduates-760.webp 760w, /graduates-1254.webp 1254w"
-          sizes="(max-width: 820px) 100vw, (max-width: 1500px) 56vw, 820px"
-          width="1254"
-          height="1254"
-          fetchPriority="high"
-          alt="Tiga wisudawan bertoga merayakan kelulusan di depan kampus."
-        />
-        <figcaption lang="en">
-          Better English. <em>Bigger dreams.</em>
-        </figcaption>
-      </figure>
+      <GraduateScene />
       <div className="entryPanel">
         <div className="entryBrand">
           <img src="/logo.svg" width="42" alt="" />

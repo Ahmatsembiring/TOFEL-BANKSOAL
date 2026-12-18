@@ -146,7 +146,37 @@ async function pageFor(owner) {
     "Better English. Bigger dreams.",
   );
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const hero = p.locator(".graduateScene");
+  const caption = hero.locator('figcaption > [aria-hidden="false"]');
+  await caption.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   await p.screenshot({ path: owner ? "work/login-desktop.png" : "work/login-mobile.png", fullPage: true });
+  await p.locator("[name=email]").fill(user.email);
+  const progress = hero.locator(".captionSteps i");
+  await press("Jeda animasi");
+  assert.equal(await progress.evaluate((el) => getComputedStyle(el).animationPlayState), "paused");
+  await press("Putar animasi");
+  await progress.evaluate((el) => el.getAnimations()[0].finish());
+  await caption.getByText("Real progress.").waitFor();
+  const { x, y, width, height } = await hero.boundingBox();
+  await p.mouse.move(x + width * 0.8, y + height / 2);
+  await p.mouse.down();
+  await p.mouse.move(x + width * 0.2, y + height / 2);
+  await p.mouse.up();
+  await caption.getByText("Shine tomorrow.").waitFor();
+  assert.equal(await p.locator("[name=email]").inputValue(), user.email);
+  await press("Kutipan 1 dari 3");
+  await p.keyboard.press("ArrowLeft");
+  assert.equal(
+    await p.getByRole("button", { name: "Kutipan 3 dari 3" }).getAttribute("aria-current"),
+    "true",
+  );
+  await p.keyboard.press("ArrowRight");
+  await caption.getByText("Bigger dreams.").waitFor();
+  await press("Putar animasi");
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  assert.ok(await hero.locator(".captionToggle").isHidden());
+  assert.equal(await hero.evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
+  await p.emulateMedia({ reducedMotion: "no-preference" });
   const password = p.getByLabel("Kata sandi", { exact: true });
   await press("Tampilkan kata sandi");
   assert.equal(await password.getAttribute("type"), "text");

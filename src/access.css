@@ -24,8 +24,13 @@
   height: 100%;
   max-height: 68vw;
   background: #1844c2;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  --reveal: 660ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: entryRise var(--reveal);
 }
 .graduateScene img {
+  pointer-events: none;
   position: absolute;
   width: 100%;
   height: 100%;
@@ -44,14 +49,34 @@
     radial-gradient(ellipse 90% 45% at 15% 97%, rgba(2, 24, 80, 0.68), transparent);
 }
 .graduateScene figcaption {
+  display: grid;
   position: absolute;
-  bottom: 7%;
+  bottom: calc(5% + 40px);
   left: 8%;
   font:
     800 clamp(36px, min(4.25vw, 7.7vh), 84px) / 1.08 "Plus Jakarta Sans Variable",
     sans-serif;
   letter-spacing: -0.055em;
   color: white;
+  text-shadow: 0 2px 10px #07163745;
+}
+.graduateScene figcaption > span {
+  grid-area: 1 / 1;
+}
+.graduateScene figcaption > [aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    visibility 180ms;
+}
+.graduateScene figcaption > [aria-hidden="false"] {
+  animation: entryRise var(--reveal) 140ms;
+}
+.graduateScene figcaption > [aria-hidden="false"] em {
+  animation: entryRise var(--reveal) 230ms;
 }
 .graduateScene em {
   display: block;
@@ -62,13 +87,154 @@
   letter-spacing: -0.045em;
   color: #ffdf93;
 }
+.captionSteps {
+  display: flex;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  position: absolute;
+  left: calc(8% - 4px);
+  bottom: 4%;
+}
+.captionSteps button {
+  width: clamp(44px, 4.4vw, 72px);
+  height: 40px;
+  padding: 4px;
+}
+.captionSteps button:hover {
+  background: transparent;
+}
+.captionSteps span {
+  width: 100%;
+  height: 4px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff54;
+}
+.captionSteps button:hover span {
+  background: #ffffffa8;
+}
+.captionSteps button[aria-current="true"] span {
+  background: #ffffffbb;
+}
+.graduateScene[data-paused="true"] .captionSteps button[aria-current="true"] span {
+  background: #ffda80;
+}
+.captionSteps i {
+  display: block;
+  height: 100%;
+  background: #ffda80;
+  transform-origin: left;
+  animation: captionProgress 7s linear;
+}
+.captionToggle {
+  position: absolute;
+  right: 6%;
+  bottom: 4%;
+  width: 40px;
+  height: 40px;
+  color: white;
+  border-radius: 50%;
+  background: #0b204952;
+  border: 1px solid #ffffff70;
+}
+.captionToggle:hover {
+  background: #0b2049ad;
+}
+.captionToggle svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.graduateScene button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+.graduateGlints i {
+  position: absolute;
+  pointer-events: none;
+  width: clamp(8px, 1vw, 18px);
+  aspect-ratio: 1;
+  background: #fff2b6;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 38%);
+  animation: graduateGlint 5s ease-in-out infinite;
+}
+.graduateGlints i:nth-child(1) {
+  left: 24%;
+  top: 15%;
+  animation-delay: -3s;
+}
+.graduateGlints i:nth-child(2) {
+  left: 34%;
+  top: 22%;
+  animation-delay: -1s;
+}
+.graduateGlints i:nth-child(3) {
+  left: 60%;
+  top: 11%;
+  animation-delay: -4s;
+}
+.graduateGlints i:nth-child(4) {
+  left: 72%;
+  top: 20%;
+  animation-delay: -2s;
+}
+.graduateGlints i:nth-child(5) {
+  left: 84%;
+  top: 9%;
+}
+.graduateGlints i:nth-child(6) {
+  left: 13%;
+  top: 24%;
+  animation-delay: -1.5s;
+}
+.graduateScene[data-paused="true"] i {
+  animation-play-state: paused;
+}
+@keyframes graduateGlint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.3);
+  }
+  40% {
+    opacity: 0.95;
+    transform: translateY(0) scale(1);
+  }
+  80% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.4);
+  }
+}
+@keyframes captionProgress {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes entryRise {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .captionToggle,
+  .graduateGlints {
+    display: none;
+  }
+}
 .entryPanel {
+  animation: entryRise 580ms cubic-bezier(0.22, 1, 0.36, 1) 90ms backwards;
   width: min(100% - 80px, 426px);
   min-width: 0;
   align-self: center;
   justify-self: center;
   padding: 32px 0;
   overflow-wrap: anywhere;
+}
+.entryPanel:focus-within {
+  animation-duration: 0s;
+  animation-delay: 0s;
 }
 .entryBrand {
   display: flex;
@@ -233,8 +399,8 @@
   .graduateScene::before {
     background: linear-gradient(
       180deg,
-      transparent 58%,
-      rgba(6, 19, 52, 0.12) 67%,
+      transparent 50%,
+      rgba(6, 19, 52, 0.45) 70%,
       rgba(5, 17, 51, 0.95) 100%
     );
   }
@@ -242,11 +408,28 @@
     left: 0;
     right: 0;
     text-align: center;
-    bottom: 8%;
-    font-size: clamp(18px, 5.7vw, 34px);
+    bottom: 32px;
+    font-size: min(5.6vw, 34px);
   }
   .graduateScene em {
-    display: inline;
+    display: inline-block;
+  }
+  .captionSteps {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+  }
+  .captionSteps button {
+    height: 32px;
+  }
+  .captionSteps span {
+    height: 3px;
+  }
+  .captionToggle {
+    inset: 12px 12px auto auto;
+    width: 34px;
+    height: 34px;
+    background: #071c55a6;
   }
   .entryPanel {
     width: min(100% - 24px, 430px);
@@ -293,15 +476,18 @@
 }
 @media (max-width: 820px) and (max-height: 540px) and (orientation: landscape) {
   .graduateScene {
-    height: 165px;
-    width: min(100%, 435px);
+    height: 184px;
+    width: min(100%, 390px);
   }
   .graduateScene figcaption {
-    font-size: 22px;
-    bottom: 4%;
+    font-size: min(5.6vw, 21px);
+    bottom: 28px;
+  }
+  .captionSteps button {
+    height: 28px;
   }
   .graduateScene img {
-    object-position: 50% 49%;
+    object-position: 50% 53%;
   }
 }
 .accessIcon {
