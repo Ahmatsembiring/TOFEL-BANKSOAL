@@ -115,12 +115,30 @@ async function pageFor(owner) {
   });
   await p.goto("https://app.example.test/");
   const press = (name) => p.getByRole("button", { name, exact: true }).click();
+  await p.locator(".graduateScene img").evaluate((img) => img.decode());
+  await p.evaluate(() => document.fonts.ready);
+  assert.equal(
+    (await p.locator("figcaption[lang=en]").innerText()).replace(/\s+/g, " "),
+    "Better English. Bigger dreams.",
+  );
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await p.screenshot({ path: owner ? "work/login-desktop.png" : "work/login-mobile.png", fullPage: true });
+  const password = p.getByLabel("Kata sandi", { exact: true });
+  await press("Tampilkan kata sandi");
+  assert.equal(await password.getAttribute("type"), "text");
+  await press("Sembunyikan kata sandi");
+  assert.equal(await password.getAttribute("type"), "password");
   const fill = async () => {
     await p.locator("[name=email]").fill(user.email);
     await p.locator("[name=password]").fill("example-only");
   };
   if (!owner) {
+    await password.fill("example-only");
+    await press("Tampilkan kata sandi");
     await press("Belum punya akun? Daftar");
+    assert.equal(await password.getAttribute("type"), "password");
+    assert.equal(await password.inputValue(), "");
+    await p.screenshot({ path: "work/login-signup.png", fullPage: true });
     await fill();
     await press("Daftar");
     await p.getByText("Periksa email kamu").waitFor();

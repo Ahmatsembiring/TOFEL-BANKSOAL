@@ -1,5 +1,17 @@
 import { useState, useEffect, useRef, useCallback, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, Check, Clock3, LogOut, RefreshCw, UserRoundX } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Clock3,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  LogOut,
+  Mail,
+  RefreshCw,
+  ShieldCheck,
+  UserRoundX,
+} from "lucide-react";
 import { access, client, members, type Member, type Access } from "./online";
 import { init, flush } from "./store";
 import { Page } from "./ui";
@@ -8,10 +20,26 @@ import "./access.css";
 function Entry({ children }: { children: ReactNode }) {
   return (
     <div className="entry">
+      <figure className="graduateScene">
+        <img
+          src="/graduates-760.webp"
+          srcSet="/graduates-760.webp 760w, /graduates-1254.webp 1254w"
+          sizes="(max-width: 820px) 100vw, (max-width: 1500px) 56vw, 820px"
+          width="1254"
+          height="1254"
+          fetchPriority="high"
+          alt="Tiga wisudawan bertoga merayakan kelulusan di depan kampus."
+        />
+        <figcaption lang="en">
+          Better English. <em>Bigger dreams.</em>
+        </figcaption>
+      </figure>
       <div className="entryPanel">
         <div className="entryBrand">
           <img src="/logo.svg" width="42" alt="" />
-          TOEFL <b>600+</b>
+          <span>
+            TOEFL <b>600+</b>
+          </span>
         </div>
         {children}
       </div>
@@ -70,6 +98,7 @@ function Resend({ email }: { email: string }) {
 
 function Login() {
   const [signup, setSignup] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [verifyEmail, setVerifyEmail] = useState("");
@@ -89,6 +118,7 @@ function Login() {
           })
         : await client!.auth.signInWithPassword(credentials);
       if (error?.code === "email_not_confirmed" || (!error && !data.session)) {
+        setShowPassword(false);
         setVerifyEmail(credentials.email);
       } else if (error) {
         setMessage(
@@ -118,21 +148,45 @@ function Login() {
       {sent && <Resend email={verifyEmail} />}
       {!sent && (
         <form className="stack" onSubmit={submit}>
-          <label>
-            Email
-            <input name="email" required type="email" placeholder="nama@email.com" autoComplete="email" />
-          </label>
-          <label>
-            Kata sandi
-            <input
-              name="password"
-              required
-              type="password"
-              minLength={signup ? 8 : 1}
-              placeholder={signup ? "Minimal 8 karakter" : "Kata sandi kamu"}
-              autoComplete={signup ? "new-password" : "current-password"}
-            />
-          </label>
+          <div className="entryField">
+            <label htmlFor="entry-email">Email</label>
+            <div className="entryInput">
+              <Mail aria-hidden="true" />
+              <input
+                id="entry-email"
+                name="email"
+                required
+                type="email"
+                placeholder="nama@email.com"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+              />
+            </div>
+          </div>
+          <div className="entryField">
+            <label htmlFor="entry-password">Kata sandi</label>
+            <div className="entryInput">
+              <LockKeyhole aria-hidden="true" />
+              <input
+                key={signup ? "signup" : "login"}
+                id="entry-password"
+                name="password"
+                required
+                type={showPassword ? "text" : "password"}
+                minLength={signup ? 8 : 1}
+                placeholder={signup ? "Minimal 8 karakter" : "Masukkan kata sandi"}
+                autoComplete={signup ? "new-password" : "current-password"}
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
+          </div>
           {message && (
             <p className="accessError" role="alert">
               {message}
@@ -149,17 +203,31 @@ function Login() {
         className="link"
         disabled={busy}
         onClick={() => {
+          setShowPassword(false);
           setSignup(!sent && !signup);
           setVerifyEmail("");
           setMessage("");
         }}
       >
-        {sent ? "Kembali ke halaman masuk" : signup ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
+        {sent ? (
+          "Kembali ke halaman masuk"
+        ) : signup ? (
+          <>
+            <span>Sudah punya akun?</span> Masuk
+          </>
+        ) : (
+          <>
+            <span>Belum punya akun?</span> Daftar
+          </>
+        )}
       </button>
       {!sent && (
         <small className="activityNotice">
-          Admin dapat melihat waktu akses, jenis perangkat, aktivitas latihan, dan kendala teknis. Jawabanmu
-          tidak masuk ke log aktivitas.
+          <ShieldCheck aria-hidden="true" />
+          <span>
+            Admin dapat melihat waktu akses, perangkat, aktivitas latihan, dan kendala teknis. Jawabanmu tidak
+            masuk ke log.
+          </span>
         </small>
       )}
     </Entry>
@@ -256,9 +324,10 @@ export function Gate({ children }: { children: ReactNode }) {
   if (!error && (role === "approved" || role === "admin")) return <>{children}</>;
   if (!error && !role)
     return (
-      <Entry>
-        <p role="status">Memeriksa akses…</p>
-      </Entry>
+      <div className="accessLoading" role="status">
+        <img src="/logo.svg" width="38" alt="" />
+        Memeriksa akses…
+      </div>
     );
   return (
     <Entry>

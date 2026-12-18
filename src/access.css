@@ -1,56 +1,304 @@
-.entry {
-  min-height: 100dvh;
+.accessLoading {
+  min-height: 100svh;
   display: grid;
-  place-items: center;
-  padding: 24px 16px;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  color: var(--sub);
+}
+.entry {
+  display: grid;
+  grid-template-columns: 51fr 49fr;
+  min-height: 100svh;
+  background: var(--panel);
+  padding: clamp(16px, 1.5vw, 28px);
+}
+.graduateScene {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  min-width: 0;
+  align-self: center;
+  height: 100%;
+  max-height: 68vw;
+  background: #1844c2;
+}
+.graduateScene img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 46%;
+  inset: 0;
+  z-index: -2;
+}
+.graduateScene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background:
-    radial-gradient(ellipse at 10% 0%, #487dff21, transparent 58%),
-    radial-gradient(ellipse at 100% 100%, #08b69717, transparent 60%), var(--bg);
+    linear-gradient(180deg, transparent 50%, rgba(10, 24, 59, 0.18) 65%, rgba(8, 20, 58, 0.91) 100%),
+    radial-gradient(ellipse 90% 45% at 15% 97%, rgba(2, 24, 80, 0.68), transparent);
+}
+.graduateScene figcaption {
+  position: absolute;
+  bottom: 7%;
+  left: 8%;
+  font:
+    800 clamp(36px, min(4.25vw, 7.7vh), 84px) / 1.08 "Plus Jakarta Sans Variable",
+    sans-serif;
+  letter-spacing: -0.055em;
+  color: white;
+}
+.graduateScene em {
+  display: block;
+  font:
+    italic 1.12em / 1.12 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.045em;
+  color: #ffdf93;
 }
 .entryPanel {
-  width: min(100%, 436px);
+  width: min(100% - 80px, 426px);
   min-width: 0;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  box-shadow: 0 20px 64px #192e6a0f;
-  border-radius: 24px;
-  padding: clamp(22px, 5vw, 38px);
+  align-self: center;
+  justify-self: center;
+  padding: 32px 0;
   overflow-wrap: anywhere;
-}
-.entryPanel h1 {
-  font-size: clamp(22px, 5vw, 26px);
-}
-.entryPanel form,
-.entryPanel > .row {
-  margin-top: 24px;
-}
-.entryPanel > button {
-  display: flex;
-  margin: 20px auto 0;
-}
-.activityNotice {
-  display: block;
-  line-height: 1.5;
-  border-top: 1px solid var(--line);
-  margin-top: 18px;
-  padding-top: 16px;
 }
 .entryBrand {
   display: flex;
-  gap: 6px;
+  gap: 11px;
   align-items: center;
   font:
-    800 21px "Plus Jakarta Sans Variable",
+    800 24px "Plus Jakarta Sans Variable",
     sans-serif;
   letter-spacing: -0.06em;
-  margin-bottom: 32px;
-}
-.entryBrand img {
-  margin-right: 5px;
+  margin-bottom: clamp(32px, 5.5vh, 60px);
 }
 .entryBrand b,
 .accessIcon {
   color: var(--blue);
+}
+.entryBrand b {
+  font-weight: 800;
+  letter-spacing: inherit;
+}
+.entryPanel h1 {
+  font-size: clamp(27px, 2.58vw, 34px);
+  line-height: 1.22;
+  letter-spacing: -0.047em;
+  text-wrap: balance;
+}
+.entryPanel > p {
+  margin: 10px 0 0;
+  color: var(--sub);
+  font-size: 15px;
+}
+.entryPanel > .stack,
+.entryPanel > .row {
+  margin-top: 30px;
+  gap: 20px;
+}
+.entryPanel > .row {
+  gap: 12px;
+}
+.entryField label {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+.entryInput {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--sub);
+}
+.entryInput > svg {
+  position: absolute;
+  left: 16px;
+  pointer-events: none;
+}
+.entryInput:focus-within > svg {
+  color: var(--blue);
+}
+.entryInput svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+.entryInput input[name] {
+  height: 52px;
+  padding: 0 15px 0 48px;
+  border-color: color-mix(in srgb, var(--sub) 16%, var(--line));
+  border-radius: 12px;
+  color: var(--text);
+  transition:
+    box-shadow 0.16s,
+    border-color 0.16s;
+}
+.entryInput input[name="password"] {
+  padding-right: 49px;
+}
+.entryInput input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px var(--hover);
+}
+.entryInput input::placeholder {
+  color: var(--sub);
+  opacity: 0.85;
+}
+.entryInput button {
+  position: absolute;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+}
+.entryPanel form .primary {
+  height: 52px;
+  margin-top: 5px;
+  border-radius: 12px;
+  box-shadow: 0 5px 12px #244fda1f;
+  font-size: 15px;
+  gap: 10px;
+}
+.entryPanel form .primary:hover {
+  box-shadow: 0 7px 18px #244fda30;
+}
+.entryPanel > .link {
+  display: flex;
+  margin: 21px auto 0;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.entryPanel > .link span {
+  color: var(--sub);
+  font-weight: 450;
+}
+.activityNotice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.55;
+  border-top: 1px solid var(--line);
+  margin-top: 26px;
+  padding-top: 20px;
+}
+.activityNotice svg {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+}
+@media (min-width: 821px) and (max-height: 730px) {
+  .entryPanel {
+    padding-block: 15px;
+  }
+  .entryBrand {
+    margin-bottom: 25px;
+  }
+  .entryPanel > .stack {
+    margin-top: 22px;
+    gap: 16px;
+  }
+  .activityNotice {
+    margin-top: 20px;
+    padding-top: 15px;
+  }
+}
+@media (max-width: 820px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    padding: 12px;
+  }
+  .graduateScene {
+    width: min(100%, 600px);
+    height: clamp(200px, 62vw, 365px);
+    justify-self: center;
+    border-radius: 20px;
+  }
+  .graduateScene img {
+    object-position: 50% 45%;
+  }
+  .graduateScene::before {
+    background: linear-gradient(
+      180deg,
+      transparent 58%,
+      rgba(6, 19, 52, 0.12) 67%,
+      rgba(5, 17, 51, 0.95) 100%
+    );
+  }
+  .graduateScene figcaption {
+    left: 0;
+    right: 0;
+    text-align: center;
+    bottom: 8%;
+    font-size: clamp(18px, 5.7vw, 34px);
+  }
+  .graduateScene em {
+    display: inline;
+  }
+  .entryPanel {
+    width: min(100% - 24px, 430px);
+    padding: 26px 0 16px;
+  }
+  .entryBrand {
+    font-size: 20px;
+    gap: 8px;
+    margin-bottom: 23px;
+  }
+  .entryBrand img {
+    width: 32px;
+  }
+  .entryPanel h1 {
+    font-size: clamp(23px, 6.6vw, 30px);
+  }
+  .entryPanel > p {
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .entryPanel > .stack {
+    margin-top: 20px;
+    gap: 16px;
+  }
+  .entryInput input[name] {
+    font-size: 16px;
+    height: 48px;
+  }
+  .entryField label {
+    margin-bottom: 7px;
+  }
+  .entryPanel form .primary {
+    height: 48px;
+    margin-top: 2px;
+  }
+  .entryPanel > .link {
+    margin-top: 16px;
+  }
+  .activityNotice {
+    font-size: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+}
+@media (max-width: 820px) and (max-height: 540px) and (orientation: landscape) {
+  .graduateScene {
+    height: 165px;
+    width: min(100%, 435px);
+  }
+  .graduateScene figcaption {
+    font-size: 22px;
+    bottom: 4%;
+  }
+  .graduateScene img {
+    object-position: 50% 49%;
+  }
 }
 .accessIcon {
   width: 36px;
