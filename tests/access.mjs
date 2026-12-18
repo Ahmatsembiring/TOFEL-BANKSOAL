@@ -45,6 +45,9 @@ test("Registration, owner approval, progress isolation and revocation", async ()
     await assert.rejects(query("select * from public.toefl_material"), { code: "42501" });
     await assert.rejects(query("select public.toefl_members()"), { code: "42501" });
     await login(student);
+    const issue = () =>
+      query("insert into public.toefl_issues(question_id,category,detail) values ('AL1','Audio','terputus')");
+    await assert.rejects(issue(), { code: "42501" });
     const status = () => first("select public.toefl_access()");
     const count = () => first("select count(*)::int from public.toefl_material");
     const decide = (id, state) => first(`select public.toefl_members('${id}','${state}')`);
@@ -86,6 +89,13 @@ test("Registration, owner approval, progress isolation and revocation", async ()
     await login(owner);
     await decide(student, "approved");
     await write(owner);
+    await login(student);
+    await issue();
+    assert.deepEqual(await query("select * from public.toefl_issues"), []);
+    await assert.rejects(issue(), { code: "23505" });
+    assert.deepEqual(await query("update public.toefl_issues set resolved=true returning id"), []);
+    await login(owner);
+    assert.equal((await query("update public.toefl_issues set resolved=true returning id")).length, 1);
     await login(student);
     assert.equal(await status(), "approved");
     assert.equal(await first("select jsonb_array_length(body->'questions') from public.toefl_material"), 570);

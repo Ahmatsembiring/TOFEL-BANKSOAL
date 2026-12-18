@@ -52,6 +52,7 @@ export function prepare(owner, path, email = "") {
       `insert into public.toefl_progress(user_id,rev,body) values('${owner}',1,${literal(personal)}) on conflict do nothing;`,
     );
   return readFileSync("supabase/setup.sql", "utf8")
+    .replace("commit;", () => "commit;\n" + readFileSync("supabase/reports.sql", "utf8"))
     .replace("ADMIN_UID", owner)
     .replace("-- INITIAL_DATA", () => statements.join("\n"))
     .replace("ADMIN_EMAIL", () => email.replaceAll("'", "''"));

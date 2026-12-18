@@ -31,10 +31,13 @@ import { Exam, Session } from "./session";
 import { admin } from "./online";
 import { Applicants } from "./access";
 import { AdminPage } from "./admin";
+import { Issues } from "./issues";
+import { MessageSquareWarning } from "lucide-react";
 const adminNav = [
   ["admin-dashboard", "Dashboard admin", PanelsTopLeft],
   ["admin", "Persetujuan akun", ShieldCheck],
   ["aktivitas", "Log aktivitas", ScrollText],
+  ["laporan", "Laporan soal", MessageSquareWarning],
 ] as const;
 const nav = [
   ["dashboard", "Dashboard", LayoutDashboard],
@@ -219,7 +222,9 @@ export default function App() {
           )}
         </header>
         <main key={route}>
-          {panel && path !== "admin" ? (
+          {admin && path === "laporan" ? (
+            <Issues />
+          ) : panel && path !== "admin" ? (
             <AdminPage overview={path === "admin-dashboard"} selectedDay={arg} />
           ) : admin && path === "admin" ? (
             <Applicants />

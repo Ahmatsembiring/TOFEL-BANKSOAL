@@ -2,6 +2,7 @@ import { type Question, segments } from "./model";
 import { useData } from "./store";
 import { notes, rule } from "./lessons";
 import { Source } from "./ui";
+import { Report } from "./issues";
 export function Explanation({ q, answer }: { q: Question; answer: string }) {
   const { topics, passages } = useData(),
     k = "ABCD".indexOf(q.key),
@@ -62,6 +63,7 @@ export function Explanation({ q, answer }: { q: Question; answer: string }) {
         {ex && <i>{ex}</i>}
       </div>
       <Source q={q} />
+      <Report id={q.id} />
     </div>
   );
 }

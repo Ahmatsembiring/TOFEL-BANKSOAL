@@ -39,6 +39,7 @@ import { Explanation } from "./explain";
 import "./study.css";
 import { online } from "./online";
 import original from "../data/directions.json";
+import { Report } from "./issues";
 const directions = {
   L: "Listen to the recording and the question. Choose the best answer. The recording will not be repeated.",
   S: "For questions 1–15, choose the word or phrase that best completes the sentence. For questions 16–40, choose the underlined part that must be changed.",
@@ -524,6 +525,7 @@ export function Session() {
                 {q.topic} · {q.verified ? "Divalidasi" : q.disputed ? "Kunci meragukan" : "Perlu ditinjau"}
               </small>
             )}
+            {!exam && !shown && <Report key={id} id={id} />}
             {s === "L" && (
               <>
                 <Player
