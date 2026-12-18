@@ -24,8 +24,14 @@ test("Registration, owner approval, progress isolation and revocation", async ()
         ('${student}','student@example.test',now()), ('${owner}','owner@example.test',now()),
         ('${other}','other@example.test',null);
     `);
-    const setup = prepare(owner, "work/nonexistent-test.sqlite");
-    await db.exec(setup);
+    const path = "work/nonexistent-test.sqlite";
+    await assert.rejects(db.exec(prepare(owner, path, "student@example.test")), /Cek UID dan email admin/);
+    await db.exec("rollback");
+    const setup = prepare(owner, path, "owner@example.test");
+    const results = await db.exec(setup);
+    assert.deepEqual(results.at(-1).rows, [
+      { admin: "owner@example.test", soal: 570, bacaan: 20, progres_admin: false },
+    ]);
     await db.exec(setup);
     await db.exec("set role anon");
     await assert.rejects(query("select * from public.toefl_material"), { code: "42501" });

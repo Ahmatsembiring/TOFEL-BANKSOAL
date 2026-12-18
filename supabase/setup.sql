@@ -1,5 +1,7 @@
 -- Jalankan berkas work/setup.sql hasil "npm run prepare:supabase" di SQL Editor.
 begin;
+set local standard_conforming_strings = on;
+set local toefl.owner_email = 'ADMIN_EMAIL';
 create schema if not exists toefl_private;
 revoke all on schema toefl_private from public, anon, authenticated;
 grant usage on schema toefl_private to authenticated;
@@ -20,9 +22,15 @@ alter table toefl_private.decisions enable row level security;
 do $bootstrap$
 declare
   owner_id uuid := 'ADMIN_UID'::uuid;
+  expected_email text := nullif(current_setting('toefl.owner_email'), '');
 begin
-  if not exists (select 1 from auth.users where id = owner_id and email_confirmed_at is not null) then
-    raise exception 'UID admin belum terdaftar atau email belum terverifikasi';
+  if not exists (
+    select 1 from auth.users
+    where id = owner_id and email_confirmed_at is not null and deleted_at is null
+      and (expected_email is null or lower(email) = lower(expected_email))
+      and (banned_until is null or banned_until < now())
+  ) then
+    raise exception 'Cek UID dan email admin. Akun harus aktif dan terverifikasi.';
   end if;
   insert into toefl_private.owner(user_id) values(owner_id) on conflict do nothing;
   if not exists (select 1 from toefl_private.owner where user_id = owner_id) then
@@ -112,3 +120,11 @@ create policy own_progress on public.toefl_progress for all to authenticated
 -- INITIAL_DATA
 notify pgrst, 'reload schema';
 commit;
+
+select u.email as admin,
+       jsonb_array_length(m.body->'questions') as soal,
+       (select count(*) from jsonb_object_keys(m.body->'passages')) as bacaan,
+       exists(select 1 from public.toefl_progress p where p.user_id = o.user_id) as progres_admin
+from toefl_private.owner o
+join auth.users u on u.id = o.user_id
+join public.toefl_material m on m.id = 1;

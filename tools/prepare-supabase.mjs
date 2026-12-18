@@ -3,9 +3,10 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { notes } from "../src/notes.ts";
 
-export function prepare(owner, path) {
+export function prepare(owner, path, email = "") {
   if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(owner))
     throw Error("Masukkan UID admin dari Authentication > Users.");
+  if (email && !/^[^\s@]+@[^\s@]+$/.test(email)) throw Error("Email admin tidak valid.");
   const seed = JSON.parse(readFileSync("data/seed.json", "utf8"));
   const material = {
     files: seed.files,
@@ -44,7 +45,6 @@ export function prepare(owner, path) {
   }
   const literal = (data) => "'" + JSON.stringify(data).replaceAll("'", "''") + "'::jsonb";
   const statements = [
-    "set local standard_conforming_strings = on;",
     `insert into public.toefl_material(id,body) values(1,${literal(material)}) on conflict do nothing;`,
   ];
   if (Object.keys(personal).length)
@@ -53,12 +53,13 @@ export function prepare(owner, path) {
     );
   return readFileSync("supabase/setup.sql", "utf8")
     .replace("ADMIN_UID", owner)
-    .replace("-- INITIAL_DATA", () => statements.join("\n"));
+    .replace("-- INITIAL_DATA", () => statements.join("\n"))
+    .replace("ADMIN_EMAIL", () => email.replaceAll("'", "''"));
 }
 
 if (import.meta.main) {
   const { positionals } = parseArgs({ allowPositionals: true });
-  const sql = prepare(positionals[0] || process.env.TOEFL_ADMIN_UID, "data/study.sqlite");
+  const sql = prepare(positionals[0] || process.env.TOEFL_ADMIN_UID, "data/study.sqlite", positionals[1]);
   mkdirSync("work", { recursive: true });
   writeFileSync("work/setup.sql", sql);
   console.log("work/setup.sql siap. Isinya privat. Jalankan di SQL Editor proyek toefl-600.");
