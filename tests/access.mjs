@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
-import { upgrade } from "../tools/supplement.mjs";
+import { upgrade, learningUpgrade } from "../tools/supplement.mjs";
 import { prepare } from "../tools/prepare-supabase.mjs";
 
 test("Registration, owner approval, progress isolation and revocation", async () => {
@@ -54,9 +54,16 @@ test("Registration, owner approval, progress isolation and revocation", async ()
       "Custom audio text",
     );
     assert.equal(await first("select rev from public.toefl_material"), before);
-    const migration = readFileSync("supabase/admin.sql", "utf8");
+    const migration = learningUpgrade();
     await db.exec(`insert into toefl_private.decisions(user_id,status) values ('${other}','rejected')`);
     await db.exec(migration);
+    const meaningCount = await first(
+      "select count(*)::int from public.toefl_material m, jsonb_array_elements(body->'questions') q where q->>'sec'='S' and coalesce(q->>'translation','')<>''",
+    );
+    assert.equal(meaningCount, 120);
+    const migratedRevision = await first("select rev from public.toefl_material");
+    await db.exec(migration);
+    assert.equal(await first("select rev from public.toefl_material"), migratedRevision);
     const approval = readFileSync("supabase/approval.sql", "utf8");
     await db.exec(approval);
     await db.exec(approval);
@@ -138,6 +145,8 @@ test("Registration, owner approval, progress isolation and revocation", async ()
       ]);
     await progress({ run: { id: "sample", exam: false } });
     await progress({ run: { id: "sample", answers: { item: "PRIVATE_ANSWER" } } });
+    await progress({ run: null, paused: [{ id: "sample" }] });
+    await progress({ run: { id: "sample" }, paused: [] });
     await progress({
       run: null,
       history: [{ id: "sample", items: [{ sec: "R", answer: "PRIVATE_ANSWER" }] }],
@@ -169,7 +178,8 @@ test("Registration, owner approval, progress isolation and revocation", async ()
     assert.equal(log.rows.find((r) => r.kind === "opened").device, "HP");
     assert.ok(!JSON.stringify(log).includes("PRIVATE_ANSWER"));
     assert.equal((await first("select public.toefl_admin(false,'','errors')")).totalEvents, 1);
-    assert.equal((await first("select public.toefl_admin(false,'','material')")).totalEvents, 1);
+    // One translation migration and one edit by the admin. Reapplying the migration is a no-op.
+    assert.equal((await first("select public.toefl_admin(false,'','material')")).totalEvents, 2);
     assert.equal((await first("select public.toefl_admin(false,'','','2100-01-01')")).totalEvents, 0);
     await login(student);
     assert.equal(await status(), "revoked");

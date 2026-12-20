@@ -11,7 +11,7 @@ import {
   Plus,
   Minus,
 } from "lucide-react";
-import { useData, save, current, toast, setPrefs, go, start } from "./store";
+import { resume, useData, save, current, toast, setPrefs, go, start } from "./store";
 import {
   duration,
   completePractice,
@@ -30,18 +30,20 @@ import {
   nextSection,
   sessionBoard,
   type Sec,
+  unfinished,
   type Run,
   type Question,
 } from "./model";
-import { Mark, Bar, Modal, Page, Badge } from "./ui";
+import { Mark, Bar, Modal, Page, Badge, SaveStatus } from "./ui";
 import { AudioCheck, Player, stop } from "./audio";
 import { AddWord } from "./pages";
 import { notes, deck } from "./lessons";
-import { Explanation } from "./explain";
+import { Explanation, PersonalNote } from "./explain";
 import "./study.css";
 import { online } from "./online";
 import original from "../data/directions.json";
 import { Report } from "./issues";
+import { translateEnglish } from "./translation";
 const directions = {
   L: "Listen to the recording and the question. Choose the best answer. The recording will not be repeated.",
   S: "For questions 1–15, choose the word or phrase that best completes the sentence. For questions 16–40, choose the underlined part that must be changed.",
@@ -52,7 +54,9 @@ function focus() {
   else document.documentElement.requestFullscreen?.().catch(() => toast("Layar penuh tidak didukung."));
 }
 export function Exam() {
-  const { questions, passages, run } = useData();
+  const data = useData();
+  const { questions, passages } = data;
+  const [run] = unfinished(data);
   const [set, select] = useState(0),
     [checked, check] = useState(false),
     [part, choose] = useState<Sec | "all" | null>(null);
@@ -69,9 +73,9 @@ export function Exam() {
         sub="Pilih paket dan bagian yang akan diuji."
         action={
           run && (
-            <a href="#sesi" className="btn primary">
+            <button type="button" onClick={() => resume(run)} className="btn primary">
               Lanjutkan sesi
-            </a>
+            </button>
           )
         }
       />
@@ -244,12 +248,6 @@ export function Exam() {
     </>
   );
 }
-type TranslatorApi = {
-  create: (options: {
-    sourceLanguage: string;
-    targetLanguage: string;
-  }) => Promise<{ translate: (text: string) => Promise<string> }>;
-};
 function LanguageHelp({ text, translation }: { text: string; translation?: string }) {
   const [value, show] = useState(""),
     [word, add] = useState<string | null>(null);
@@ -262,12 +260,9 @@ function LanguageHelp({ text, translation }: { text: string; translation?: strin
     const known = deck.find((w) => w.word === t.toLowerCase());
     if (known) return show(known.meaning);
     if (!selected.current && translation) return show(translation);
-    const api = (window as typeof window & { Translator?: TranslatorApi }).Translator;
     show("Menyiapkan terjemahan…");
     try {
-      if (!api) throw Error();
-      const engine = await api.create({ sourceLanguage: "en", targetLanguage: "id" });
-      show(await engine.translate(t));
+      show(await translateEnglish(t));
     } catch {
       show(
         "Terjemahan lokal untuk teks ini belum tersedia. Gunakan browser dengan penerjemah Inggris–Indonesia atau tambahkan arti sendiri.",
@@ -428,6 +423,7 @@ export function Session() {
         sec: x.sec,
         topic: x.topic,
         answer: a.answers[k] || "",
+        answeredAt: a.answers[k] ? (a.answeredAt?.[k] ?? a.started) : undefined,
         seconds: t[k] || 0,
       };
     });
@@ -465,7 +461,11 @@ export function Session() {
       end();
       return;
     }
-    if (!shown) patchRun({ answers: { ...r.answers, [id]: v } });
+    if (!shown)
+      patchRun({
+        answers: { ...r.answers, [id]: v },
+        answeredAt: { ...r.answeredAt, [id]: r.answeredAt?.[id] ?? (r.answers[id] ? r.started : Date.now()) },
+      });
   }
   const script = [q.context, q.script].filter(Boolean).join("\n");
   const firstInGroup = !q.group || map.get(r.ids[r.index - 1])?.group !== q.group;
@@ -498,9 +498,12 @@ export function Session() {
       <main>
         <div className="spread">
           <b>{r.title}</b>
-          <small>
-            {answered} / {board.length} dijawab
-          </small>
+          <div className="row">
+            <SaveStatus />
+            <small>
+              {answered} / {board.length} dijawab
+            </small>
+          </div>
         </div>
         <Bar value={(100 * answered) / board.length} />
         <div className={s === "R" ? "reading" : "working"}>
@@ -630,7 +633,8 @@ export function Session() {
                 <ChevronRight />
               </button>
             </div>
-            {shown && <Explanation q={q} answer={answer} />}
+            {!exam && !shown && <PersonalNote key={q.id} id={q.id} />}
+            {shown && <Explanation key={q.id} q={q} answer={answer} />}
           </section>
           {s !== "R" && navigatorPanel()}
         </div>

@@ -16,6 +16,7 @@ const applicant = {
   created: new Date().toISOString(),
 };
 let issues = [];
+let failNextSave = false;
 let reads = 0,
   saved;
 async function pageFor(owner) {
@@ -131,6 +132,14 @@ async function pageFor(owner) {
     }
     if (pathname.endsWith("/toefl_progress")) {
       if (req.method() === "GET") return json(saved?.user_id === user.id ? [saved] : []);
+      if (failNextSave) {
+        failNextSave = false;
+        return route.fulfill({
+          status: 409,
+          headers: { "access-control-allow-origin": "*" },
+          json: { message: "Not saved" },
+        });
+      }
       saved = req.postDataJSON();
       return json({ rev: saved.rev });
     }
@@ -340,7 +349,7 @@ try {
   await endParts();
   await status("Gambaran kemampuan awal");
   await student.screenshot({ path: "work/diagnostic-result.png", animations: "disabled" });
-  await student.locator("details").first().locator("summary").click();
+  await student.locator("details").first().locator(":scope > summary").click();
   await student.getByText("Bedah pilihan jawaban").first().waitFor();
   await student.getByText("Laporkan soal").first().click();
   await student.getByLabel("Keterangan").fill("Cek pilihan jawaban");
@@ -368,6 +377,11 @@ try {
   await pressStudent("Latihan terarah");
   await student.locator(".numbers button").nth(4).click();
   await student.locator(".option").nth(1).click();
+  await student.locator(".personalNote summary").click();
+  const note = student.getByLabel("Catatan pribadi", { exact: true });
+  await note.fill("Cari ide pokok paragraf");
+  await note.blur();
+  await student.locator(".personalNote").getByText("Hapus catatan").waitFor();
   await student.getByTitle("Simpan dan keluar").click();
   await student.getByRole("dialog").getByText("Keluar", { exact: true }).click();
   await student.locator(".hero").waitFor();
@@ -397,9 +411,75 @@ try {
       .nth(1)
       .evaluate((el) => el.matches(".wrong, .correct")),
   );
+  await student.locator(".personalNote summary").click();
+  assert.equal(await note.inputValue(), "Cari ide pokok paragraf");
+  async function leaveSession() {
+    await student.getByTitle("Simpan dan keluar").click();
+    await student.getByRole("dialog").getByText("Keluar", { exact: true }).click();
+    await student.locator(".hero").waitFor();
+  }
+  await leaveSession();
+  await student.evaluate(() => (location.hash = "S"));
+  await pressStudent("Latihan terarah");
+  await student.locator(".session .syncStatus.saved").waitFor();
+  failNextSave = true;
+  await student.locator(".option").first().click();
+  await student.getByText("Gagal menyimpan").waitFor();
+  await pressStudent("Coba lagi");
+  await student.locator(".session .syncStatus.saved").waitFor();
+  assert.equal(saved.body.paused.length, 1);
+  assert.equal(saved.body.run.answers[saved.body.run.ids[0]], "A");
+  assert.equal(await student.locator(".optionReason").count(), 4);
+  await student.evaluate(() =>
+    Object.defineProperty(window, "Translator", {
+      configurable: true,
+      value: { create: async () => ({ translate: async () => "Terjemahan contoh" }) },
+    }),
+  );
+  await pressStudent("Terjemahkan pilihan A");
+  await student.getByText("Terjemahan contoh").waitFor();
+  await leaveSession();
+  await student.getByTitle("Atur target").click();
+  await student.getByLabel("Soal per hari").fill("8");
+  await pressStudent("Simpan target");
+  await student.locator(".daily").getByText("Target tercapai!").waitFor();
+  await student.getByText("Lihat semua sesi yang belum selesai (2)").click();
+  await student.waitForURL("**/#riwayat");
+  await student.reload();
+  await student.getByText("Reading · Soal 5 dari 10").waitFor();
+  await student.screenshot({ path: "work/learning-mobile.png", animations: "disabled", fullPage: true });
+  assert.ok(await student.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await pressStudent("Filter");
+  await student.getByLabel("Tanggal", { exact: true }).fill("2000-01-01");
+  await student.getByText("Belum ada sesi yang cocok.").waitFor();
+  await pressStudent("Reset filter");
+  await student.setViewportSize({ width: 1366, height: 885 });
+  await student.screenshot({ path: "work/learning-desktop.png", animations: "disabled" });
+  await student.getByLabel("Paket soal", { exact: true }).selectOption("Paket B");
+  await student.getByText("Paket B · Simulasi penuh (latihan)", { exact: true }).waitFor();
+  await pressStudent("Reset filter");
+  await student.getByLabel("Bagian", { exact: true }).selectOption("R");
+  await student.getByRole("button", { name: "Lanjutkan", exact: true }).click();
+  await student.locator(".paper").getByText("Soal 5", { exact: true }).waitFor();
   await pressStudent("Akhiri latihan");
   await pressStudent("Konfirmasi");
   await student.waitForURL("**/#hasil/*");
+  await student.evaluate(() => (location.hash = "dashboard"));
+  await student.locator(".hero").getByText("Structure · Soal 1 dari 10").waitFor();
+  await pressStudent("Lanjutkan sesi");
+  await pressStudent("Akhiri latihan");
+  await pressStudent("Konfirmasi");
+  await student.waitForURL("**/#hasil/*");
+  await student.evaluate(() => (location.hash = "bank"));
+  await student.getByLabel("Aktivitas", { exact: true }).selectOption({ label: "Ada catatan" });
+  assert.equal(await student.locator(".bankRow").count(), 1);
+  await student.getByLabel("Aktivitas", { exact: true }).selectOption({ label: "Sudah dijawab" });
+  const total = await student.locator(".bankRow").count();
+  await student.getByLabel("Aktivitas", { exact: true }).selectOption({ label: "Terakhir benar" });
+  const correct = await student.locator(".bankRow").count();
+  await student.getByLabel("Aktivitas", { exact: true }).selectOption({ label: "Terakhir salah" });
+  assert.equal(correct + (await student.locator(".bankRow").count()), total);
+  await student.setViewportSize({ width: 390, height: 844 });
   await student.evaluate(() => (location.hash = "dashboard"));
   await student.locator(".hero").waitFor();
   assert.equal(await reminder.count(), 0);
@@ -420,7 +500,7 @@ try {
   await status("Kata sandi diperbarui");
   assert.deepEqual(errors, []);
   console.log(
-    "Online UI OK: recovery, profiles, assessment, audio retry, full practice exam, reports, admin logs, permissions and progress.",
+    "Online UI OK: recovery, profiles, assessment, audio retry, full practice exam, reports, admin logs, permissions, session switching, notes, filters, autosave retry and daily goals.",
   );
 } finally {
   await browser.close();

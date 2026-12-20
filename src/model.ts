@@ -32,7 +32,15 @@ export type Question = {
   reasons?: string[];
   evidence?: string;
 };
-export type Item = { id: string; answer: string; key: string; seconds: number; topic: string; sec: Sec };
+export type Item = {
+  answeredAt?: number;
+  id: string;
+  answer: string;
+  key: string;
+  seconds: number;
+  topic: string;
+  sec: Sec;
+};
 export type Result = {
   diagnostic?: boolean;
   id: string;
@@ -48,6 +56,7 @@ export type Run = {
   ids: string[];
   index: number;
   answers: Record<string, string>;
+  answeredAt?: Record<string, number>;
   flags: string[];
   spent: Record<string, number>;
   played: string[];
@@ -95,11 +104,31 @@ export type State = {
   marks: string[];
   history: Result[];
   run: Run | null;
+  paused: Run[];
+  personalNotes: Record<string, string>;
   words: Word[];
   plan: { date: string; text: string; done: boolean }[];
   highlights: Record<string, string[]>;
   learned: string[];
 };
+export function unfinished({ run, paused }: Pick<State, "run" | "paused">) {
+  return run ? [run, ...paused] : paused;
+}
+
+// Count one response per question in each session. Legacy sessions lack per-answer times.
+export function dailyCounts(state: Pick<State, "run" | "paused" | "history">) {
+  const counts = new Map<string, number>();
+  function add(at: number) {
+    const key = dateKey(new Date(at));
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  for (const result of state.history)
+    for (const item of result.items) if (item.answer) add(item.answeredAt ?? result.end);
+  for (const run of unfinished(state))
+    for (const id of run.ids) if (run.answers[id]) add(run.answeredAt?.[id] ?? run.started);
+  return counts;
+}
+
 export function pack(qs: Question[], set: number) {
   return qs
     .filter((q) => q.sources.some((s) => s[0] === docs[set]))

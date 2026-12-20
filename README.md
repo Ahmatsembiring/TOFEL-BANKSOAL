@@ -34,7 +34,11 @@ Server hanya mendengarkan 127.0.0.1. Untuk memakai port berbeda, jalankan `$env:
 - **Reading** menampilkan teks di kiri dan soal di kanan pada desktop. Nomor baris mengikuti baris hasil ekstraksi. Pilih teks lalu tekan ikon stabilo untuk menandai atau menghapus tanda. Terjemahan bebas membutuhkan dukungan Translator Inggris–Indonesia di browser dan mungkin memerlukan unduhan model. Kamus kartu bawaan, terjemahan yang disimpan, dan pembahasan lokal tetap tersedia tanpa itu.
 - **Bank Soal** mendukung pencarian Ctrl+K, filter, bookmark, latihan acak, penambahan dan koreksi soal. Klik teks soal untuk membukanya. Perubahan pada soal yang digunakan bersama berlaku di semua paket terkait. Level awal merupakan perkiraan berdasarkan posisi nomor di bagian masing-masing.
 - **Tinjau Kesalahan** dan **Kosakata** memakai jadwal pengulangan. **Jadwal Belajar** menyusun agenda harian. Target dan tanggal ujian memengaruhi jumlah yang disarankan. Buat ulang agenda untuk menerapkan prioritas terbaru.
-- Satu sesi bisa berjalan pada satu waktu. Selesaikan sesi agar hasil masuk riwayat. Gunakan tombol keluar untuk menyimpan posisi. Timer ujian mengikuti jam sistem dan terus berjalan walaupun tab ditutup. Batas waktu diperiksa lagi saat sesi dibuka.
+- Gunakan **Simpan dan keluar** lalu buka **Sesi & riwayat**. Setiap latihan menyimpan posisi, jawaban, waktu dan penandanya sendiri. Saat beralih sesi atau menutup tab, waktu ujian tetap berjalan. Filter tanggal menggunakan waktu mulai sesi yang masih berlangsung dan waktu selesai untuk hasil.
+- **Target harian** menghitung jawaban pertama per soal dalam setiap sesi menurut tanggal di perangkat. Untuk progres lama yang belum memiliki waktu per jawaban, aplikasi memakai tanggal mulai sesi aktif atau tanggal selesai di riwayat.
+- Buka **Catatan pribadi** saat latihan atau di pembahasan. Keluar dari kolom untuk menyimpan. Cari catatan lewat filter **Ada catatan** di Bank Soal. Filter terakhir benar dan salah mengikuti jawaban yang sudah dinilai.
+- Tunggu indikator **Tersimpan** sebelum pindah perangkat. Jika gagal, cek koneksi lalu pilih **Coba lagi**. Bila ada perubahan di perangkat lain, unduh cadangan sebelum memuat ulang. Salinan yang belum tersimpan masih berada di memori tab.
+- Kalimat Structure memiliki terjemahan Indonesia bawaan. Tombol terjemahan tambahan untuk pilihan dan teks menggunakan penerjemah Inggris–Indonesia dari browser jika tersedia.
 - **Simulasi penuh · Latihan** tersedia di Paket B dan Practice Test One, Two, Three dengan materi tambahan. Timer berjalan 35, 25 dan 55 menit untuk 50 soal Listening, 40 Structure dan 50 Reading. Paket A hanya memiliki dialog pendek sehingga tersedia per bagian. Hasil menampilkan skor mentah, akurasi dan saran belajar. Belum ada tabel konversi resmi. Label simulasi tervalidasi hanya berlaku jika seluruh soal telah diperiksa.
 
 ## Menambah materi dan mencadangkan progres
@@ -58,7 +62,9 @@ Jalankan `npm.cmd run check:supabase` untuk memeriksa URL, kunci publik, dan sta
 3. Setelah kode terbaru terpasang di Vercel, muat ulang aplikasi. Di **Authentication → URL Configuration** periksa URL produksi termasuk garis miring akhir di daftar alamat pengalihan. Uji **Lupa kata sandi?** menggunakan akun sendiri dan buka tautan yang diterima. Pengiriman email mengikuti konfigurasi layanan email proyek. Lihat [pemulihan kata sandi](https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail) dan [pengaturan pengalihan](https://supabase.com/docs/guides/auth/redirect-urls).
 4. Di **Pengaturan → Profil saya**, pilih foto JPG, PNG atau WebP maksimal 5 MB. Aplikasi memotong bagian tengah dan menyimpan JPEG 160 × 160 bersama preferensi pribadi. Nama lengkap, kampus, nama panggilan dan target disimpan saat berpindah kolom.
 
-Perubahan konten berada di `data/supplement.json`. Mode lokal menggabungkannya saat membuka bank soal. Perintah untuk instalasi baru di bawah sudah menyertakannya.
+Untuk pembaruan pengalaman belajar, jalankan **work/learning.sql** dari perintah yang sama di **SQL Editor**. Jika pembahasan 570 soal sudah terpasang, cukup jalankan berkas ini. Skrip memperbarui log agar melanjutkan sesi tidak terhitung sebagai sesi baru dan melengkapi terjemahan Structure yang masih kosong. Periksa hasil `terjemahan_structure = 120` pada bank bawaan. Catatan, sesi dan waktu jawaban tersimpan di progres tiap pengguna tanpa tabel tambahan.
+
+Perubahan konten berada di `data/supplement.json` dan `data/structure-id.json`. Mode lokal menggabungkannya saat membuka bank soal. Perintah untuk instalasi baru di bawah sudah menyertakannya.
 
 ### Menetapkan satu admin dan memindahkan data
 

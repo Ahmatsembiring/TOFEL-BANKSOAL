@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  ListChecks,
   LayoutDashboard,
   ShieldCheck,
   PanelsTopLeft,
@@ -22,10 +23,10 @@ import {
   Menu,
 } from "lucide-react";
 
-import { go, setPrefs, useData, useNotice } from "./store";
-import { names, secs, dateKey, day } from "./model";
-import { icons, Modal } from "./ui";
-import { Dashboard, Analytics, ResultView, SessionReminder } from "./dashboard";
+import { resume, go, setPrefs, useData, useNotice } from "./store";
+import { names, secs, dateKey, day, dailyCounts, unfinished } from "./model";
+import { icons, Modal, SaveStatus } from "./ui";
+import { Dashboard, Analytics, ResultView, SessionReminder, SessionLibrary } from "./dashboard";
 import { Bank, Review, SettingsPage, Planner, Words, Learn } from "./pages";
 import { Exam, Session } from "./session";
 import { admin } from "./online";
@@ -33,6 +34,7 @@ import { Applicants } from "./access";
 import { AdminPage } from "./admin";
 import { Issues } from "./issues";
 import { MessageSquareWarning } from "lucide-react";
+import "./learning.css";
 const adminNav = [
   ["admin-dashboard", "Dashboard admin", PanelsTopLeft],
   ["admin", "Persetujuan akun", ShieldCheck],
@@ -47,6 +49,7 @@ const nav = [
   ["R", "Reading", icons.R],
   ["bank", "Bank Soal", LibraryBig],
   ["simulasi", "Simulasi TOEFL", ClipboardList],
+  ["riwayat", "Sesi & riwayat", ListChecks],
   ["ulasan", "Tinjau Kesalahan", History],
   ["kosakata", "Kosakata", Layers3],
   ["progres", "Progres & Analitik", ChartNoAxesCombined],
@@ -54,7 +57,11 @@ const nav = [
   ["pengaturan", "Pengaturan", Settings],
 ] as const;
 export default function App() {
-  const { prefs: p, history, plan, run, questions } = useData();
+  const data = useData();
+  const { prefs: p, plan, questions } = data;
+  const sessions = unfinished(data);
+  const [latest] = sessions;
+  const { run } = data;
   const notice = useNotice();
   const [route, setRoute] = useState(location.hash.slice(1) || "dashboard");
   const [mobile, setMobile] = useState(false),
@@ -85,9 +92,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = p.dark ? "dark" : "light";
   }, [p.dark]);
-  const days = new Set(
-    history.filter((r) => r.items.some((i) => i.answer)).map((r) => dateKey(new Date(r.end))),
-  );
+  const days = dailyCounts(data);
   let streak = 0;
   const offset = days.has(dateKey()) ? 0 : 1;
   while (days.has(dateKey(day(-offset - streak)))) streak++;
@@ -141,7 +146,7 @@ export default function App() {
               </div>
             ))}
           {nav.map(([k, label, Icon], i) => (
-            <div key={k} className={i === 11 ? "settingsLink" : ""}>
+            <div key={k} className={k === "pengaturan" ? "settingsLink" : ""}>
               {[0, 2, 7].includes(i) && <small>{i === 0 ? "UTAMA" : i === 2 ? "LATIHAN" : "PERSONAL"}</small>}
               <a
                 className={path === k ? "active" : ""}
@@ -184,6 +189,7 @@ export default function App() {
           </button>
           <span className="divider" />
           <b>{panel ? "Administrasi" : active?.[1] || "Hasil belajar"}</b>
+          <SaveStatus />
           {panel ? (
             <a href="#dashboard" className="link adminReturn">
               <GraduationCap /> Ruang belajar
@@ -217,7 +223,7 @@ export default function App() {
           {!panel && (
             <button type="button" className="bell" title="Notifikasi" onClick={() => setDialog("Notifikasi")}>
               <Bell />
-              {(today.length > 0 || run) && <i />}
+              {(today.length > 0 || latest) && <i />}
             </button>
           )}
         </header>
@@ -234,6 +240,8 @@ export default function App() {
             <Bank query={arg} />
           ) : path === "simulasi" ? (
             <Exam />
+          ) : path === "riwayat" ? (
+            <SessionLibrary />
           ) : path === "ulasan" ? (
             <Review />
           ) : path === "kosakata" ? (
@@ -289,12 +297,24 @@ export default function App() {
             </>
           ) : (
             <>
-              {run && (
+              {latest && (
                 <div className="resumeNotice">
-                  <SessionReminder run={run} />
-                  <a className="btn primary" href="#sesi">
+                  <SessionReminder run={latest} />
+                  <button type="button" className="btn primary" onClick={() => resume(latest)}>
                     Lanjutkan sesi <ChevronRight />
-                  </a>
+                  </button>
+                  {sessions.length > 1 && (
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => {
+                        setDialog("");
+                        go("riwayat");
+                      }}
+                    >
+                      Lihat semua sesi ({sessions.length})
+                    </button>
+                  )}
                 </div>
               )}
               {today.map((t) => (
@@ -302,7 +322,7 @@ export default function App() {
                   {t.text}
                 </a>
               ))}
-              {!run && !today.length && <p>Belum ada pengingat hari ini.</p>}
+              {!latest && !today.length && <p>Belum ada pengingat hari ini.</p>}
             </>
           )}
         </Modal>

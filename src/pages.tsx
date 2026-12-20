@@ -1,7 +1,9 @@
 import { useEffect, useState, useEffectEvent } from "react";
 import { ArrowRight, Check, Play, Volume2, Shuffle, Download, Plus } from "lucide-react";
 import {
+  dailyCounts,
   type Sec,
+  type Run,
   type Word,
   type Question,
   day,
@@ -472,7 +474,8 @@ function Goals() {
   );
 }
 export function Planner() {
-  const { plan, history, prefs } = useData(),
+  const data = useData();
+  const { plan, history, prefs } = data,
     [days, set] = useState(14),
     [task, type] = useState(""),
     [date, select] = useState(dateKey());
@@ -496,10 +499,11 @@ export function Planner() {
       plan: [...plan, ...entries.filter((x) => !plan.find((t) => t.date === x.date && t.text === x.text))],
     });
   }
-  const week = history
-    .filter((r) => dateKey(new Date(r.end)) >= dateKey(day(-6)))
-    .flatMap((r) => r.items)
-    .filter((x) => x.answer).length;
+  const counts = dailyCounts(data);
+  const week = Array.from({ length: 7 }, (_, i) => counts.get(dateKey(day(-i))) ?? 0).reduce(
+    (sum, n) => sum + n,
+    0,
+  );
   return (
     <>
       <Page title="Jadwal belajar" sub="Atur rutinitas berdasarkan waktu yang tersedia dan hasil latihan." />
@@ -700,6 +704,34 @@ export function SettingsPage() {
         throw Error();
       const m = new Map(d.questions.map((q) => [q.id, q]));
       for (const q of v.questions as Question[]) m.set(q.id, q);
+      if (fullBackup) {
+        const { paused = [], personalNotes = {} } = v;
+        if (
+          !personalNotes ||
+          typeof personalNotes !== "object" ||
+          Array.isArray(personalNotes) ||
+          Object.values(personalNotes).some((text) => typeof text !== "string" || text.length > 4000) ||
+          !Array.isArray(paused)
+        )
+          throw Error();
+        const sessions: Run[] = v.run ? [v.run, ...paused] : paused;
+        if (
+          sessions.some(
+            (r) =>
+              !r?.id ||
+              !Array.isArray(r.ids) ||
+              !r.ids[r.index] ||
+              r.ids.some((id) => !m.has(id)) ||
+              !r.answers ||
+              !r.spent ||
+              !Array.isArray(r.flags) ||
+              !Array.isArray(r.played) ||
+              !Number.isFinite(r.deadline),
+          ) ||
+          new Set(sessions.map((r) => r.id)).size !== sessions.length
+        )
+          throw Error();
+      }
       if (
         !confirm(
           fullBackup
@@ -708,11 +740,24 @@ export function SettingsPage() {
         )
       )
         return;
-      const { prefs, plan, history, run, words, marks, learned, highlights } = v;
+      const {
+        prefs,
+        plan,
+        history,
+        run,
+        paused = [],
+        personalNotes = {},
+        words,
+        marks,
+        learned,
+        highlights,
+      } = v;
       const patch = {
         questions: [...m.values()],
         passages: { ...d.passages, ...v.passages },
-        ...(fullBackup ? { prefs, plan, history, run, words, marks, learned, highlights } : {}),
+        ...(fullBackup
+          ? { prefs, plan, history, run, paused, personalNotes, words, marks, learned, highlights }
+          : {}),
       };
       if (!online) {
         const validation = await fetch("/api/validate", {

@@ -51,6 +51,10 @@ begin
   else
     if new.body #>> '{run,id}' is not null and
        (tg_op = 'INSERT' or (old.body #>> '{run,id}') is distinct from (new.body #>> '{run,id}')) then
+      -- Melanjutkan sesi dari daftar jeda tidak memulai latihan baru.
+      if tg_op = 'UPDATE' and old.body->'paused' @> jsonb_build_array(
+        jsonb_build_object('id',new.body #>> '{run,id}')
+      ) then return new; end if;
       event_kind := case when new.body #>> '{run,exam}' = 'true' then 'exam_start' else 'practice_start' end;
     elsif tg_op = 'UPDATE' and old.body #>> '{run,id}' is not null
           and new.body #>> '{run,id}' is null then

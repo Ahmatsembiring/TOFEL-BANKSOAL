@@ -43,6 +43,8 @@ function validate(p) {
         "marks",
         "history",
         "run",
+        "paused",
+        "personalNotes",
         "words",
         "plan",
         "highlights",
@@ -110,8 +112,11 @@ function validate(p) {
       Object.values(p.highlights).some((a) => !Array.isArray(a) || !a.every((v) => typeof v === "string")))
   )
     return false;
-  if (p.run) {
-    const r = p.run;
+  if ("personalNotes" in p && (!p.personalNotes || typeof p.personalNotes !== "object" ||
+    Array.isArray(p.personalNotes) || Object.values(p.personalNotes).some(t => typeof t !== "string" || t.length > 4000))) return false;
+  if ("paused" in p && !Array.isArray(p.paused)) return false;
+  for (const r of [...(p.paused ?? []), ...(p.run ? [p.run] : [])]) {
+    if (!r) return false;
     if (
       !Array.isArray(r.ids) ||
       !r.ids[r.index] ||

@@ -429,7 +429,13 @@ export function Logout() {
       type="button"
       className="btn"
       onClick={async () => {
-        await flush();
+        if (
+          !(await flush()) &&
+          !confirm(
+            "Perubahan belum tersimpan. Keluar sekarang akan menghilangkan perubahan tersebut. Tetap keluar?",
+          )
+        )
+          return;
         const { error } = await client!.auth.signOut({ scope: "local" });
         if (error) alert("Belum bisa keluar. Coba lagi.");
       }}

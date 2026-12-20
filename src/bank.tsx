@@ -1,6 +1,17 @@
 import { useState } from "react";
 import { Pencil, Plus, Shuffle, Play, FileDown } from "lucide-react";
-import { type Question, type Sec, names, secs, pack, sets, ready, grouped, segments } from "./model";
+import {
+  unfinished,
+  type Question,
+  type Sec,
+  names,
+  secs,
+  pack,
+  sets,
+  ready,
+  grouped,
+  segments,
+} from "./model";
 import { current, download, save, start, toast, useData } from "./store";
 import { Page, Mark, Badge, Modal, Source, Empty } from "./ui";
 import { notes } from "./lessons";
@@ -237,15 +248,52 @@ function Editor({ item, close }: { item: Question; close: () => void }) {
 }
 const levels = ["Dasar", "Menengah", "Lanjut"];
 export function Bank({ query }: { query: string }) {
-  const { questions, history, marks } = useData();
+  const data = useData();
+  const { questions, history, marks, personalNotes } = data;
   const [find, set] = useState(decodeURIComponent(query)),
     [filters, filter] = useState(["", "", "", "", "", ""]),
     [limit, show] = useState(20),
     [edit, open] = useState<Question | null>(null),
     [detail, inspect] = useState<Question | null>(null);
   const [setName, s, topic, l, status, progress] = filters;
-  const attempted = new Set(history.flatMap((r) => r.items.filter((i) => i.answer).map((i) => i.id)));
-  const missed = new Set(history.flatMap((r) => r.items.filter((i) => i.answer !== i.key).map((i) => i.id)));
+  const latest = new Map<string, { correct: boolean; at: number }>();
+  const missed = new Set<string>();
+  function record(id: string, correct: boolean, at: number) {
+    if (!correct) missed.add(id);
+    if ((latest.get(id)?.at ?? -1) <= at) latest.set(id, { correct, at });
+  }
+  for (const r of history)
+    for (const i of r.items) {
+      if (i.answer) record(i.id, i.answer === i.key, i.answeredAt ?? r.end);
+    }
+  const attempted = new Set(latest.keys());
+  const keys = new Map(questions.map((q) => [q.id, q.key]));
+  for (const r of unfinished(data))
+    for (const id of r.ids) {
+      if (!r.answers[id]) continue;
+      attempted.add(id);
+      if (!r.exam) record(id, r.answers[id] === keys.get(id), r.answeredAt?.[id] ?? r.started);
+    }
+  function matches(id: string) {
+    switch (progress) {
+      case "Tersimpan":
+        return marks.includes(id);
+      case "Ada catatan":
+        return !!personalNotes[id];
+      case "Pernah salah":
+        return missed.has(id);
+      case "Terakhir benar":
+        return latest.get(id)?.correct === true;
+      case "Terakhir salah":
+        return latest.get(id)?.correct === false;
+      case "Sudah dijawab":
+        return attempted.has(id);
+      case "Belum dijawab":
+        return !attempted.has(id);
+      default:
+        return true;
+    }
+  }
   const list = (setName ? pack(questions, sets.indexOf(setName)) : questions).filter(
     (q) =>
       (!s || names[q.sec] === s) &&
@@ -259,14 +307,9 @@ export function Bank({ query }: { query: string }) {
             : status === "Perlu audio"
               ? !ready(q)
               : !q.verified)) &&
-      (!progress ||
-        (progress === "Tersimpan"
-          ? marks.includes(q.id)
-          : progress === "Pernah salah"
-            ? missed.has(q.id)
-            : !attempted.has(q.id))) &&
+      matches(q.id) &&
       (!find ||
-        [q.id, q.stem, q.topic, ...q.options, q.script]
+        [q.id, q.stem, q.topic, ...q.options, q.script, personalNotes[q.id]]
           .join(" ")
           .toLowerCase()
           .includes(find.trim().toLowerCase())),
@@ -357,8 +400,20 @@ export function Bank({ query }: { query: string }) {
             )}
             {select(3, "Kesulitan", levels)}
             {select(4, "Validasi", ["Divalidasi", "Perlu ditinjau", "Perlu audio", "Kunci meragukan"])}
-            {select(5, "Aktivitas", ["Belum dijawab", "Pernah salah", "Tersimpan"])}
+            {select(5, "Aktivitas", [
+              "Sudah dijawab",
+              "Belum dijawab",
+              "Terakhir benar",
+              "Terakhir salah",
+              "Pernah salah",
+              "Tersimpan",
+              "Ada catatan",
+            ])}
           </div>
+          <small>
+            Hasil benar dan salah mengikuti jawaban terakhir yang sudah dinilai. Nilai ujian muncul setelah
+            ujian selesai.
+          </small>
         </div>
         <div className="spread wrap">
           <b>
@@ -394,6 +449,7 @@ export function Bank({ query }: { query: string }) {
                 <button type="button" className="preview" onClick={() => inspect(q)}>
                   {q.stem || q.options.join(" · ")}
                 </button>
+                {personalNotes[q.id] && <small className="blue">Ada catatan pribadi</small>}
                 <Source q={q} />
               </div>
               <div className="row">

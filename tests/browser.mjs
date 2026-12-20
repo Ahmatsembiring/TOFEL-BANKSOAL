@@ -63,6 +63,7 @@ try {
       "ulasan",
       "kosakata",
       "progres",
+      "riwayat",
       "jadwal",
       "pengaturan",
     ]) {
@@ -74,7 +75,7 @@ try {
       assert.ok(over <= 1, h + " overflow");
     }
   }
-  console.log("12 routes at both widths");
+  console.log("13 routes at both widths");
   await p.setViewportSize({ width: 1360, height: 880 });
   await go("dashboard");
   await click("Ganti tema");

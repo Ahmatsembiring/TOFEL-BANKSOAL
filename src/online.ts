@@ -90,6 +90,7 @@ export async function saveOnline(snapshot: State, patch: Partial<State>, rev: nu
   const next = { user_id: userId, body: personal, rev: rev + 1 };
   const write = rev === 0 ? table.insert(next) : table.update(next).eq("user_id", userId).eq("rev", rev);
   const result = await write.select("rev").single();
-  if (result.error) throw Error("Periksa koneksi, izin akses, atau perubahan di perangkat lain.");
+  if (result.error || result.data?.rev !== next.rev)
+    throw Error("Periksa koneksi, izin akses, atau perubahan di perangkat lain.");
   return result.data.rev;
 }

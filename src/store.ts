@@ -1,5 +1,15 @@
 import { useSyncExternalStore } from "react";
-import { type State, type Question, type Sec, prefs, duration, diagnosticMinutes, ready } from "./model";
+import {
+  type State,
+  type Question,
+  type Sec,
+  type Run,
+  unfinished,
+  prefs,
+  duration,
+  diagnosticMinutes,
+  ready,
+} from "./model";
 import { loadOnline, online, reportActivity, saveOnline, type Access } from "./online";
 let state: State;
 let message = "";
@@ -37,10 +47,13 @@ async function localData() {
 export async function init(account?: { id: string; name: string; role: Access }) {
   const data = account ? await loadOnline(account.id, account.name, account.role) : await localData();
   failed = false;
+  unsent = {};
   state = {
     marks: [],
     history: [],
     run: null,
+    paused: [],
+    personalNotes: {},
     words: [],
     highlights: {},
     plan: [],
@@ -62,25 +75,47 @@ window.addEventListener("beforeunload", (e) => {
   }
 });
 export const current = () => state;
-export const flush = () => queue;
+export const flush = async () => {
+  await queue;
+  return !failed && !pending;
+};
+export function useSaveStatus() {
+  return useSyncExternalStore(listen, () => (failed ? "failed" : pending ? "saving" : "saved"));
+}
+
+// Keep the latest values of unsent fields, including edits made after a connection failure.
+let unsent: Partial<State> = {};
+export function retrySave() {
+  if (!failed || pending) return;
+  failed = false;
+  const patch = unsent;
+  unsent = {};
+  return save(patch);
+}
 export function save(patch: Partial<State>) {
-  if (failed) return;
   state = { ...state, ...patch };
   const snapshot = state;
-  const body = { ...patch };
-  if (!online && patch.questions) {
-    const m = new Map(currentBefore.map((q) => [q.id, q]));
-    body.questions = patch.questions.filter((q) => m.get(q.id) !== q);
-    currentBefore = patch.questions;
+  if (failed) {
+    Object.assign(unsent, patch);
+    emit();
+    return queue;
   }
-  emit();
   pending++;
+  emit();
   queue = queue
     .then(async () => {
-      if (failed) return;
-      if (online) {
-        rev = await saveOnline(snapshot, body, rev);
+      if (failed) {
+        Object.assign(unsent, patch);
         return;
+      }
+      if (online) {
+        rev = await saveOnline(snapshot, patch, rev);
+        return;
+      }
+      const body = { ...patch };
+      if (patch.questions) {
+        const m = new Map(currentBefore.map((q) => [q.id, q]));
+        body.questions = patch.questions.filter((q) => m.get(q.id) !== q);
       }
       const r = await fetch("/api/save", {
         method: "POST",
@@ -89,14 +124,16 @@ export function save(patch: Partial<State>) {
       });
       if (!r.ok) throw Error((await r.json()).error);
       rev = (await r.json()).rev;
+      if (patch.questions) currentBefore = patch.questions;
     })
-    .catch((e) => {
+    .catch(() => {
       if (online) reportActivity("save_error");
       failed = true;
-      alert("Perubahan belum tersimpan. " + e.message + " Ekspor cadangan sebelum memuat ulang.");
+      Object.assign(unsent, patch);
     })
     .finally(() => {
       pending--;
+      emit();
     });
   return queue;
 }
@@ -110,8 +147,8 @@ export function go(path: string) {
 export function start(qs: Question[], title: string, exam = false, diagnostic = false) {
   if (!qs.length || qs.some((q) => !ready(q)))
     return toast("Belum ada soal yang dapat diputar. Lengkapi audio atau transkrip.");
-  if (state.run && !confirm("Ganti sesi yang belum selesai? Jawaban sesi tersebut akan dihapus.")) return;
   save({
+    paused: unfinished(state),
     run: {
       id: crypto.randomUUID(),
       title,
@@ -129,6 +166,13 @@ export function start(qs: Question[], title: string, exam = false, diagnostic = 
   });
   go("sesi");
 }
+export function resume(run: Run) {
+  if (state.run?.id !== run.id) {
+    save({ run, paused: unfinished(state).filter((r) => r.id !== run.id) });
+  }
+  go("sesi");
+}
+
 export function section(s: Sec) {
   return state.questions
     .filter((q) => q.sec === s && ready(q))

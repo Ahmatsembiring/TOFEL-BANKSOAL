@@ -24,12 +24,16 @@ import {
   names,
   clock,
   sessionBoard,
+  dailyCounts,
+  unfinished,
+  sets,
+  docs,
   type Run,
   type Result,
   type Item,
   ready,
 } from "./model";
-import { go, start, useData, section } from "./store";
+import { go, start, useData, section, resume, setPrefs } from "./store";
 import { AudioCheck } from "./audio";
 import { Modal, Bar, Empty, Page, SectionArt, Task, Badge, dateLabel, Back } from "./ui";
 import { Explanation } from "./explain";
@@ -63,7 +67,10 @@ export function SessionReminder({ run }: { run: Run }) {
 }
 
 export function Dashboard() {
-  const { prefs, questions, history, run, passages } = useData();
+  const data = useData();
+  const { prefs, questions, history, passages } = data;
+  const sessions = unfinished(data);
+  const [run] = sessions;
   const items = history.flatMap((r) => r.items),
     answered = items.filter((i) => i.answer);
   const all = stats(answered),
@@ -79,7 +86,7 @@ export function Dashboard() {
   );
   const startQuick = () =>
     run
-      ? go("sesi")
+      ? resume(run)
       : start(
           (training.length ? training : section("L").filter((q) => !q.disputed || q.verified)).slice(0, 5),
           weak ? "Latihan adaptif" : "Latihan awal",
@@ -130,6 +137,11 @@ export function Dashboard() {
           </button>
         </div>
       </div>
+      {sessions.length > 1 && (
+        <a href="#riwayat" className="link">
+          Lihat semua sesi yang belum selesai ({sessions.length}) <ArrowRight />
+        </a>
+      )}
       {!run && (!initial || stats(initial.items).blank > 0) && placement.length > 0 && (
         <section className="card spread wrap placement">
           <div>
@@ -246,7 +258,7 @@ export function Dashboard() {
       <div className="card">
         <div className="spread">
           <h2>Aktivitas terakhir</h2>
-          <a className="link" href="#progres">
+          <a className="link" href="#riwayat">
             Lihat semua <ArrowRight />
           </a>
         </div>
@@ -257,9 +269,11 @@ export function Dashboard() {
   );
 }
 function Daily() {
-  const { prefs, history, plan } = useData();
-  const byDay = Object.groupBy(history, (r) => dateKey(new Date(r.end)));
-  const count = (d: Date) => byDay[dateKey(d)]?.flatMap((r) => r.items).filter((i) => i.answer).length || 0;
+  const data = useData();
+  const { prefs, plan } = data;
+  const [editing, edit] = useState(false);
+  const byDay = dailyCounts(data);
+  const count = (d: Date) => byDay.get(dateKey(d)) ?? 0;
   const n = count(day()),
     goal = prefs.daily,
     percent = Math.min(100, Math.round((n / goal) * 100));
@@ -268,10 +282,34 @@ function Daily() {
     <div className="card daily">
       <div className="spread">
         <h2>Target harian</h2>
-        <button type="button" title="Atur target" onClick={() => go("jadwal")}>
+        <button type="button" title="Atur target" onClick={() => edit(true)}>
           <SlidersHorizontal />
         </button>
       </div>
+      {editing && (
+        <Modal title="Target harian" close={() => edit(false)}>
+          <form
+            className="stack"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setPrefs({ daily: Number(new FormData(event.currentTarget).get("daily")) });
+              edit(false);
+            }}
+          >
+            <label>
+              Soal per hari
+              <input type="number" name="daily" min="1" max="500" required defaultValue={prefs.daily} />
+            </label>
+            <p>
+              Jawaban pertama tiap soal dalam satu sesi dihitung pada hari kamu menjawabnya, meski sesinya
+              belum selesai.
+            </p>
+            <button type="submit" className="btn primary">
+              Simpan target
+            </button>
+          </form>
+        </Modal>
+      )}
       <div className="row dailyBody">
         <div
           className="ring"
@@ -355,6 +393,146 @@ function Trend({ history }: { history: Result[] }) {
     </div>
   );
 }
+export function SessionLibrary() {
+  const data = useData();
+  const [date, setDate] = useState("");
+  const [source, setSource] = useState("");
+  const [part, setPart] = useState("");
+  const [view, setView] = useState("Semua");
+  const [expanded, expand] = useState(false);
+  const filterCount = [part, source, date].filter(Boolean).length;
+  const map = new Map(data.questions.map((q) => [q.id, q]));
+  function matches(at: number, title: string, ids: string[]) {
+    if (date && dateKey(new Date(at)) !== date) return false;
+    const named = sets.find((name) => title.startsWith(name + " · "));
+    if (source && named && source !== named) return false;
+    return ids.some((id) => {
+      const q = map.get(id);
+      return (
+        (!part || q?.sec === part) &&
+        (!source || named || q?.sources.some(([doc]) => doc === docs[sets.indexOf(source)]))
+      );
+    });
+  }
+  const active = unfinished(data).filter((r) => matches(r.started, r.title, r.ids));
+  const done = data.history.filter((r) =>
+    matches(
+      r.end,
+      r.title,
+      r.items.map((item) => item.id),
+    ),
+  );
+  const showOpen = view !== "Selesai" && active.length > 0;
+  const showDone = view !== "Berlangsung" && done.length > 0;
+  return (
+    <>
+      <Page
+        title="Sesi & riwayat"
+        sub="Lanjutkan latihan dari soal terakhir atau buka kembali hasil belajarmu."
+      />
+      <div className="stack">
+        <div className="card stack sessionFilters" data-expanded={expanded}>
+          <div className="spread wrap">
+            <div className="row wrap">
+              {["Semua", "Berlangsung", "Selesai"].map((tab) => (
+                <button
+                  type="button"
+                  className={"btn" + (view === tab ? " primary" : "")}
+                  key={tab}
+                  aria-pressed={view === tab}
+                  onClick={() => setView(tab)}
+                >
+                  {tab} ·{" "}
+                  {tab === "Semua"
+                    ? active.length + done.length
+                    : tab === "Berlangsung"
+                      ? active.length
+                      : done.length}
+                </button>
+              ))}
+            </div>
+            <div className="row filterTools">
+              <button
+                type="button"
+                className="link sessionFilterToggle"
+                aria-expanded={expanded}
+                aria-controls="sessionFilters"
+                onClick={() => expand(!expanded)}
+              >
+                <SlidersHorizontal size={16} /> Filter{filterCount > 0 ? ` (${filterCount})` : ""}
+              </button>
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  setDate("");
+                  setSource("");
+                  setPart("");
+                  setView("Semua");
+                }}
+              >
+                Reset filter
+              </button>
+            </div>
+          </div>
+          <div id="sessionFilters" className="three">
+            <label>
+              Tanggal
+              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </label>
+            <label>
+              Paket soal
+              <select aria-label="Paket soal" value={source} onChange={(e) => setSource(e.target.value)}>
+                <option value="">Semua paket</option>
+                {sets.map((label) => (
+                  <option key={label}>{label}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Bagian
+              <select aria-label="Bagian" value={part} onChange={(e) => setPart(e.target.value)}>
+                <option value="">Semua bagian</option>
+                {secs.map((s) => (
+                  <option key={s} value={s}>
+                    {names[s]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <small>Tanggal mulai untuk sesi berlangsung dan tanggal selesai untuk hasil latihan.</small>
+        </div>
+        {showOpen && (
+          <div className="stack">
+            <h2>Belum selesai</h2>
+            <div className="two">
+              {active.map((run) => (
+                <div className="card stack" key={run.id}>
+                  <SessionReminder run={run} />
+                  <div className="spread wrap">
+                    <small>Mulai {new Date(run.started).toLocaleString("id-ID")}</small>
+                    <button type="button" className="btn primary" onClick={() => resume(run)}>
+                      Lanjutkan <ArrowRight />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {showDone && (
+          <div className="card">
+            <h2>Hasil latihan dan ujian</h2>
+            <HistoryRows list={done} />
+          </div>
+        )}
+        {!showOpen && !showDone && <Empty>Belum ada sesi yang cocok.</Empty>}
+      </div>
+    </>
+  );
+}
+
 function HistoryRows({ list }: { list: Result[] }) {
   return list.length ? (
     [...list].reverse().map((r) => (
@@ -490,7 +668,9 @@ function Topics({ items }: { items: Item[] }) {
   );
 }
 export function Analytics() {
-  const { history } = useData(),
+  const data = useData();
+  const counts = dailyCounts(data);
+  const { history } = data,
     items = history.flatMap((r) => r.items);
   return (
     <>
@@ -504,10 +684,7 @@ export function Analytics() {
           <div className="heat">
             {Array.from({ length: 84 }, (_, i) => {
               const d = day(i - 83),
-                n = history
-                  .filter((r) => dateKey(new Date(r.end)) === dateKey(d))
-                  .flatMap((r) => r.items)
-                  .filter((x) => x.answer).length;
+                n = counts.get(dateKey(d)) ?? 0;
               return (
                 <i
                   key={i}
@@ -523,7 +700,12 @@ export function Analytics() {
         </div>
         <Topics items={items} />
         <div className="card">
-          <h2>Riwayat belajar</h2>
+          <div className="spread wrap">
+            <h2>Riwayat belajar</h2>
+            <a className="link" href="#riwayat">
+              Filter riwayat <ArrowRight />
+            </a>
+          </div>
           <HistoryRows list={history} />
         </div>
       </div>

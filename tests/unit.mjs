@@ -16,6 +16,9 @@ import {
   nextSection,
   sessionBoard,
   timeLeft,
+  dailyCounts,
+  dateKey,
+  unfinished,
 } from "../src/model.ts";
 const { questions: qs, passages, files } = JSON.parse(readFileSync("data/seed.json", "utf8"));
 import { supplement } from "../tools/supplement.mjs";
@@ -85,6 +88,36 @@ test("Resume uses the visible question number even when earlier questions were s
   assert.equal(exam.board[exam.position - 1].q.id, ids[54]);
   const practice = sessionBoard({ ...run, exam: false }, map);
   assert.deepEqual([practice.position, practice.board.length, practice.answered], [55, 140, 2]);
+});
+test("Daily answers survive session switches and finishing on another date", () => {
+  const a = new Date(2026, 5, 4, 23, 52),
+    b = new Date(2026, 5, 5, 0, 3);
+  const run = {
+    id: "A",
+    ids: ["x", "y", "z"],
+    started: +a,
+    answers: { x: "B", y: "C" },
+    answeredAt: { x: +a, y: +b },
+  };
+  const state = { run, paused: [{ id: "B", ids: ["j"], started: +b, answers: { j: "A" } }], history: [] };
+  assert.deepEqual(
+    unfinished(state).map((x) => x.id),
+    ["A", "B"],
+  );
+  const totals = dailyCounts(state);
+  assert.equal(totals.get(dateKey(a)), 1);
+  assert.equal(totals.get(dateKey(b)), 2);
+  const result = {
+    end: +b,
+    items: [{ answer: "B", answeredAt: +a }, { answer: "C", answeredAt: +b }, { answer: "" }],
+  };
+  assert.deepEqual(dailyCounts({ ...state, run: null, history: [result] }), totals);
+});
+test("Structure translations preserve instructor overrides", () => {
+  const q = qs.find((q) => q.id === "ThreeS1");
+  assert.equal(qs.map(supplement).filter((q) => q.sec === "S" && q.translation).length, 120);
+  assert.equal(supplement({ ...q, translation: "Guru" }).translation, "Guru");
+  assert.equal(supplement({ ...q, stem: "Changed" }).translation, undefined);
 });
 test("Two Reading matches key columns on page 24", () =>
   assert.deepEqual(

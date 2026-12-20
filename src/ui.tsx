@@ -1,5 +1,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import {
+  CloudCheck,
+  CloudOff,
+  LoaderCircle,
   Headphones,
   BookOpen,
   SpellCheck,
@@ -11,9 +14,40 @@ import {
   Inbox,
 } from "lucide-react";
 import { type Question, type Sec, names, toggle } from "./model";
-import { useData, save, go } from "./store";
+import { useData, save, go, useSaveStatus, retrySave, download, current } from "./store";
 import { online } from "./online";
 export const icons = { L: Headphones, S: SpellCheck, R: BookOpen };
+function backup() {
+  download({ ...current(), version: 1 }, "TOEFL-cadangan");
+}
+export function SaveStatus() {
+  const status = useSaveStatus();
+  const saving = status === "saving";
+  const label = saving ? "Menyimpan…" : "Tersimpan";
+  if (status === "failed")
+    return (
+      <div className="syncError" role="alert">
+        <CloudOff size={20} />
+        <div>
+          <b>Gagal menyimpan</b>
+          <div>Periksa koneksi atau perubahan di perangkat lain. Unduh cadangan sebelum memuat ulang.</div>
+        </div>
+        <button className="btn" type="button" onClick={retrySave}>
+          Coba lagi
+        </button>
+        <button className="link" type="button" onClick={backup}>
+          Unduh cadangan
+        </button>
+      </div>
+    );
+  return (
+    <span className={"syncStatus " + status} role="status" title={label}>
+      {saving ? <LoaderCircle size={16} /> : <CloudCheck size={16} />}
+      <span>{label}</span>
+    </span>
+  );
+}
+
 export function Badge({ s }: { s: Sec }) {
   const I = icons[s];
   return (
