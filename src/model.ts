@@ -222,6 +222,17 @@ export function mistakes(history: Result[]) {
 export function toggle(a: string[], v: string) {
   return a.includes(v) ? a.filter((x) => x !== v) : [...a, v];
 }
+// Ujian mengulang nomor soal di tiap bagian. Latihan memakai urutan seluruh sesi.
+export function sessionBoard(run: Run, map: Map<string, Question>) {
+  const section = map.get(run.ids[run.index])?.sec;
+  const board = run.ids
+    .map((id, i) => ({ q: map.get(id)!, i }))
+    .filter(({ q }) => !run.exam || q.sec === section);
+  const position = board.findIndex(({ i }) => i === run.index) + 1;
+  const answered = board.filter(({ q }) => run.answers[q.id]).length;
+  return { board, position, answered };
+}
+
 export function nextSection(run: Run, map: Map<string, Question>) {
   const s = map.get(run.ids[run.index])?.sec;
   return run.ids.findIndex((id, i) => i > run.index && map.get(id)?.sec !== s);

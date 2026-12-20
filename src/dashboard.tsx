@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Bookmark,
   Trophy,
   Play,
   ClipboardList,
@@ -22,6 +23,8 @@ import {
   secs,
   names,
   clock,
+  sessionBoard,
+  type Run,
   type Result,
   type Item,
   ready,
@@ -31,6 +34,34 @@ import { AudioCheck } from "./audio";
 import { Modal, Bar, Empty, Page, SectionArt, Task, Badge, dateLabel, Back } from "./ui";
 import { Explanation } from "./explain";
 import "./dashboard.css";
+export function SessionReminder({ run }: { run: Run }) {
+  const { questions } = useData();
+  const map = new Map(questions.map((q) => [q.id, q]));
+  const { board, position, answered } = sessionBoard(run, map);
+  const section = names[board[position - 1].q.sec];
+
+  return (
+    <section className="sessionReminder" aria-label="Posisi terakhir">
+      <div className="resumeLabel">
+        <Bookmark size={15} fill="currentColor" aria-hidden="true" />
+        <span>Posisi terakhir{run.title !== section && ` · ${run.title}`}</span>
+      </div>
+      <strong>
+        {section} · Soal {position} dari {board.length}
+      </strong>
+      <div className="resumeProgress">
+        <Bar value={(answered / board.length) * 100} />
+        <span>{answered} soal dijawab</span>
+      </div>
+      {run.exam && (
+        <span className="resumeTimer">
+          <Clock3 size={14} /> Waktu ujian tetap dihitung saat kamu keluar.
+        </span>
+      )}
+    </section>
+  );
+}
+
 export function Dashboard() {
   const { prefs, questions, history, run, passages } = useData();
   const items = history.flatMap((r) => r.items),
@@ -79,13 +110,15 @@ export function Dashboard() {
           Target skor {prefs.target}+
         </div>
         <h1>Halo, {prefs.name}!</h1>
-        <p>
-          {run
-            ? "Lanjutkan sesi " + run.title + " yang belum selesai."
-            : weak
+        {run ? (
+          <SessionReminder run={run} />
+        ) : (
+          <p>
+            {weak
               ? "Mari perkuat pemahamanmu tentang " + weak.topic + "."
               : "Master English. Reach Your Target."}
-        </p>
+          </p>
+        )}
         <div className="row">
           <button type="button" className="btn white" onClick={startQuick}>
             <Play fill="currentColor" />

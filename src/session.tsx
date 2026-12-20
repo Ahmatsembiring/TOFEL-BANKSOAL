@@ -28,6 +28,7 @@ import {
   timeLeft,
   toggle,
   nextSection,
+  sessionBoard,
   type Sec,
   type Run,
   type Question,
@@ -393,7 +394,7 @@ export function Session() {
     [dialog, ask] = useState(""),
     [advanceAt, setAdvance] = useState(0);
   const [trans, show] = useState(false);
-  const board = r.ids.map((k, i) => ({ q: map.get(k)!, i })).filter((v) => !exam || v.q.sec === s);
+  const { board, position, answered } = sessionBoard(r, map);
   const last = board.at(-1)!.i === r.index;
   const elapsed = useRef(0);
   const spent = () => ({ ...current().run!.spent, [id]: (current().run!.spent[id] || 0) + elapsed.current });
@@ -498,17 +499,17 @@ export function Session() {
         <div className="spread">
           <b>{r.title}</b>
           <small>
-            {board.filter((v) => r.answers[v.q.id]).length} / {board.length} dijawab
+            {answered} / {board.length} dijawab
           </small>
         </div>
-        <Bar value={(100 * board.filter((v) => r.answers[v.q.id]).length) / board.length} />
+        <Bar value={(100 * answered) / board.length} />
         <div className={s === "R" ? "reading" : "working"}>
           {s === "R" && <Passage key={q.group} q={q} exam={exam} reveal={shown} />}
           <section className="card paper stack">
             <div className="spread">
               <div className="row wrap">
                 <Badge s={s} />
-                <b>Soal {board.findIndex((x) => x.i === r.index) + 1}</b>
+                <b>Soal {position}</b>
               </div>
               {!exam ? (
                 <Mark q={q} />
@@ -642,7 +643,7 @@ export function Session() {
               ? exam
                 ? "Waktu ujian tetap berjalan. Audio yang telah diputar tidak dapat diulang."
                 : "Sesi dapat dilanjutkan dari dashboard."
-              : board.filter((v) => !r.answers[v.q.id]).length + " soal belum dijawab. Jawaban akan dikunci."}
+              : board.length - answered + " soal belum dijawab. Jawaban akan dikunci."}
           </p>
           <div className="row">
             <button type="button" className="btn" onClick={() => ask("")}>

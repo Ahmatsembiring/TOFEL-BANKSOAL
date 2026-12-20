@@ -25,7 +25,7 @@ import {
 import { go, setPrefs, useData, useNotice } from "./store";
 import { names, secs, dateKey, day } from "./model";
 import { icons, Modal } from "./ui";
-import { Dashboard, Analytics, ResultView } from "./dashboard";
+import { Dashboard, Analytics, ResultView, SessionReminder } from "./dashboard";
 import { Bank, Review, SettingsPage, Planner, Words, Learn } from "./pages";
 import { Exam, Session } from "./session";
 import { admin } from "./online";
@@ -290,9 +290,12 @@ export default function App() {
           ) : (
             <>
               {run && (
-                <a className="list" href="#sesi">
-                  Lanjutkan {run.title}
-                </a>
+                <div className="resumeNotice">
+                  <SessionReminder run={run} />
+                  <a className="btn primary" href="#sesi">
+                    Lanjutkan sesi <ChevronRight />
+                  </a>
+                </div>
               )}
               {today.map((t) => (
                 <a key={t.text} href="#jadwal" className="list">

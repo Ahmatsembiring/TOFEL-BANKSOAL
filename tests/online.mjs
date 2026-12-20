@@ -130,7 +130,7 @@ async function pageFor(owner) {
       return json({ body: seed, rev: 0 });
     }
     if (pathname.endsWith("/toefl_progress")) {
-      if (req.method() === "GET") return json([]);
+      if (req.method() === "GET") return json(saved?.user_id === user.id ? [saved] : []);
       saved = req.postDataJSON();
       return json({ rev: saved.rev });
     }
@@ -363,6 +363,46 @@ try {
     .getByText(/dari 140/)
     .first()
     .waitFor();
+  // The last position is independent of how many questions have been answered.
+  await student.evaluate(() => (location.hash = "R"));
+  await pressStudent("Latihan terarah");
+  await student.locator(".numbers button").nth(4).click();
+  await student.locator(".option").nth(1).click();
+  await student.getByTitle("Simpan dan keluar").click();
+  await student.getByRole("dialog").getByText("Keluar", { exact: true }).click();
+  await student.locator(".hero").waitFor();
+  await student.evaluate(() => (location.hash = "pengaturan"));
+  await pressStudent("Keluar");
+  await status("Masuk ke ruang belajar");
+  await student.locator("[name=email]").fill(applicant.email);
+  await student.locator("[name=password]").fill("example-only");
+  await pressStudent("Masuk");
+  const reminder = student.getByRole("region", { name: "Posisi terakhir" });
+  await reminder.getByText("Reading · Soal 5 dari 10").waitFor();
+  await reminder.getByText("1 soal dijawab").waitFor();
+  await student.screenshot({ path: "work/resume-mobile.png", animations: "disabled" });
+  await student.setViewportSize({ width: 1366, height: 768 });
+  await student.getByTitle("Ganti tema").click();
+  await student.screenshot({ path: "work/resume-desktop.png", animations: "disabled" });
+  await student.setViewportSize({ width: 390, height: 844 });
+  await student.getByTitle("Notifikasi").click();
+  const notices = student.getByRole("dialog", { name: "Notifikasi" });
+  await notices.getByText("Reading · Soal 5 dari 10").waitFor();
+  await student.screenshot({ path: "work/resume-bell.png", animations: "disabled" });
+  await notices.getByText("Lanjutkan sesi").click();
+  await student.locator(".paper").getByText("Soal 5", { exact: true }).waitFor();
+  assert.ok(
+    await student
+      .locator(".option")
+      .nth(1)
+      .evaluate((el) => el.matches(".wrong, .correct")),
+  );
+  await pressStudent("Akhiri latihan");
+  await pressStudent("Konfirmasi");
+  await student.waitForURL("**/#hasil/*");
+  await student.evaluate(() => (location.hash = "dashboard"));
+  await student.locator(".hero").waitFor();
+  assert.equal(await reminder.count(), 0);
   await admin.getByTitle("Persetujuan akun").click();
   await admin.getByText(/Disetujui . 1/).click();
   await click("Cabut akses");

@@ -14,6 +14,7 @@ import {
   grouped,
   segments,
   nextSection,
+  sessionBoard,
   timeLeft,
 } from "../src/model.ts";
 const { questions: qs, passages, files } = JSON.parse(readFileSync("data/seed.json", "utf8"));
@@ -73,6 +74,17 @@ test("all five packages preserve 50/40/50 and lock incomplete exams", () => {
     assert.equal(nextSection({ ids: a.map((q) => q.id), index: 49 }, map), 50);
     assert.equal(nextSection({ ids: a.map((q) => q.id), index: 89 }, map), 90);
   }
+});
+test("Resume uses the visible question number even when earlier questions were skipped", () => {
+  const questions = pack(qs, 1);
+  const map = new Map(questions.map((q) => [q.id, q]));
+  const ids = questions.map((q) => q.id);
+  const run = { ids, index: 54, answers: { [ids[0]]: "A", [ids[51]]: "B" } };
+  const exam = sessionBoard({ ...run, exam: true }, map);
+  assert.deepEqual([exam.position, exam.board.length, exam.answered], [5, 40, 1]);
+  assert.equal(exam.board[exam.position - 1].q.id, ids[54]);
+  const practice = sessionBoard({ ...run, exam: false }, map);
+  assert.deepEqual([practice.position, practice.board.length, practice.answered], [55, 140, 2]);
 });
 test("Two Reading matches key columns on page 24", () =>
   assert.deepEqual(

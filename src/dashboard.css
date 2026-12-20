@@ -71,6 +71,75 @@
   border-color: #fff;
   color: white;
 }
+.sessionReminder {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hero .sessionReminder {
+  width: min(100%, 365px);
+  margin: 16px 0;
+  padding: 15px 17px;
+  background: #102e987a;
+  border: 1px solid #ffffff36;
+  border-radius: 15px;
+}
+.resumeLabel,
+.resumeProgress,
+.resumeTimer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.5;
+  font-size: 12px;
+}
+.resumeLabel {
+  color: var(--blue);
+  font-weight: 650;
+}
+.hero .resumeLabel {
+  color: #ffe59c;
+}
+.sessionReminder strong {
+  font-size: 18px;
+  line-height: 1.3;
+}
+.resumeProgress,
+.resumeTimer {
+  color: var(--sub);
+}
+.hero .resumeProgress,
+.hero .resumeTimer {
+  color: #eff4ff;
+}
+.resumeProgress .bar {
+  flex: 1;
+  --ink: var(--blue);
+}
+.hero .resumeProgress .bar {
+  background: #ffffff38;
+  --ink: #ffe18e;
+}
+.resumeNotice {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  margin-bottom: 12px;
+}
+@media (max-width: 600px) {
+  .hero .sessionReminder {
+    margin-top: 26px;
+    padding: 12px 14px;
+    background: #163cb6e8;
+  }
+  .sessionReminder strong {
+    font-size: 16px;
+  }
+}
 .metrics .card {
   padding: 20px;
   display: flex;
